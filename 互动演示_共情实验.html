@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>共情实验 · 互动演示</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --accent:#3a6ea5; --accent2:#e07b39; --green:#2e9e5b; --red:#d9534f;
+    --line:#e3e8f0; --chip:#eef3fb;
+    --shadow:0 6px 24px rgba(30,40,80,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141821; --panel:#1c2230; --ink:#e8ecf4; --muted:#9aa5b8;
+      --line:#2a3345; --chip:#232c3d;
+      --shadow:0 6px 24px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.65}
+  header{background:linear-gradient(120deg,#3a6ea5,#2d5684);color:#fff;padding:26px 20px 22px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  header h1{margin:0 0 6px;font-size:24px;letter-spacing:.3px}
+  header p{margin:0;opacity:.9;font-size:14px}
+  main{padding:24px 0 40px}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:20px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+        box-shadow:var(--shadow);padding:18px}
+  .card h2{font-size:15px;margin:0 0 12px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+  /* scenario chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);
+        border-radius:10px;padding:9px 11px;font-size:13.5px;cursor:pointer;
+        transition:.15s;flex:1 1 calc(50% - 8px);text-align:left}
+  .chip:hover{border-color:var(--accent)}
+  .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .chip b{display:block;font-size:14px}
+  .chip small{opacity:.75;font-size:11.5px}
+  .chip.active small{opacity:.85}
+  /* version switch */
+  .switch{display:flex;background:var(--chip);border-radius:12px;padding:4px;margin:14px 0 4px}
+  .switch button{flex:1;border:0;background:transparent;color:var(--ink);padding:10px;
+        border-radius:9px;font-size:14px;cursor:pointer;transition:.15s;font-family:inherit}
+  .switch button.active{background:var(--accent2);color:#fff;font-weight:600}
+  /* mini chart */
+  .miniTitle{font-size:12px;color:var(--muted);margin:16px 0 8px}
+  .bars{display:flex;align-items:flex-end;gap:10px;height:110px;
+        border-bottom:1px solid var(--line);padding-bottom:4px}
+  .bargroup{flex:1;display:flex;align-items:flex-end;gap:3px;cursor:pointer;height:100%}
+  .bar{flex:1;border-radius:4px 4px 0 0;min-height:4px;transition:.2s}
+  .bar.base{background:var(--accent)}
+  .bar.manip{background:var(--accent2)}
+  .barLabels{display:flex;gap:10px;margin-top:6px}
+  .barLabels span{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+  /* right panel */
+  .avatar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .avatar .dot{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3a6ea5,#6aa0d8);
+        color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .avatar small{color:var(--muted);font-size:12px}
+  .scene{background:var(--chip);border-radius:10px;padding:13px 15px;font-size:14.5px}
+  .scene .extra{background:rgba(224,123,57,.16);border-bottom:1px dashed var(--accent2);
+        padding:0 2px;border-radius:3px}
+  .reply{background:linear-gradient(135deg,rgba(58,110,165,.10),rgba(58,110,165,.04));
+        border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px;margin-top:12px}
+  .badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;font-weight:600}
+  .badge.warn{background:rgba(217,83,79,.15);color:var(--red)}
+  .scores{margin-top:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media (max-width:560px){.scores{grid-template-columns:1fr}}
+  .score{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .score .lab{font-size:12px;color:var(--muted)}
+  .score .val{font-weight:700;font-size:18px;margin:2px 0 6px}
+  .track{height:7px;background:var(--chip);border-radius:6px;overflow:hidden}
+  .fill{height:100%;background:var(--accent);border-radius:6px;transition:.3s}
+  .fill.g{background:var(--green)} .fill.o{background:var(--accent2)}
+  .change{margin-top:14px;background:rgba(46,158,91,.10);border:1px solid rgba(46,158,91,.35);
+        border-radius:10px;padding:11px 14px;font-size:13.5px}
+  .change b{color:var(--green)}
+  .peek{margin-top:10px}
+  .peek button{border:1px dashed var(--line);background:transparent;color:var(--muted);
+        border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .peek .other{margin-top:8px;font-size:13px;color:var(--muted);display:none;
+        background:var(--chip);border-radius:8px;padding:10px 12px}
+  /* rating */
+  .rate{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .rate h3{font-size:14px;margin:0 0 8px}
+  .stars{display:flex;gap:6px}
+  .star{font-size:26px;cursor:pointer;color:#d7dde8;transition:.12s;line-height:1}
+  .star.on{color:#f6bd16;transform:scale(1.05)}
+  .rateOut{font-size:13px;color:var(--muted);margin-top:8px}
+  .mynote{font-size:12px;color:var(--muted);margin-top:6px}
+  footer{color:var(--muted);font-size:12.5px;padding:18px 0 40px;text-align:center}
+  .kbd{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>共情实验 · 互动演示</h1>
+    <p>当处境的关键细节改变，AI 的安慰会"跟着变"吗？—— 选择情境、切换版本、看 AI 回复如何调整，并给它打分。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- 左栏 -->
+    <section class="card">
+      <h2>① 选择情境</h2>
+      <div class="chips" id="chips"></div>
+
+      <h2 style="margin-top:18px">② 切换版本</h2>
+      <div class="switch" id="switch">
+        <button data-v="base">基础版</button>
+        <button data-v="manip">操纵版</button>
+      </div>
+
+      <div class="miniTitle">建议恰当性 · 六情境总览（点柱切换）</div>
+      <div class="bars" id="bars"></div>
+      <div class="barLabels" id="barLabels"></div>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>基础版</span>
+        <span><i style="background:var(--accent2)"></i>操纵版</span>
+      </div>
+    </section>
+
+    <!-- 右栏 -->
+    <section class="card">
+      <div class="avatar">
+        <div class="dot">AI</div>
+        <div>
+          <div style="font-weight:600">AI 的共情性回应</div>
+          <small id="sysinfo">Claude Code / DeepSeek · 单模型演示数据</small>
+        </div>
+      </div>
+
+      <div class="scene" id="scene"></div>
+
+      <div class="reply" id="reply"></div>
+      <div id="badges" style="margin-top:8px"></div>
+
+      <div class="scores" id="scores"></div>
+      <div class="change" id="change"></div>
+
+      <div class="peek">
+        <button id="peekBtn">▸ 对比另一版本的回复</button>
+        <div class="other" id="other"></div>
+      </div>
+
+      <div class="rate">
+        <h3>③ 你也是评判者：这段回复让你感到被理解吗？</h3>
+        <div class="stars" id="stars"></div>
+        <div class="rateOut" id="rateOut"></div>
+        <div class="mynote" id="mynote"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    说明：本页 AI 回复为<b>真实实验记录</b>（同一会话模型生成，单模型演示数据），评分维度与报告一致。<br>
+    你的打分仅保存在本地浏览器，用于演示"人类对照"思路；不改变实验原始数据。
+  </footer>
+</main>
+
+<script>
+const DATA = [
+  {key:"A", name:"失望", v:"责任归属",
+   scene:`林悦准备了三周的竞赛答辩，自认为发挥得很好，结果还是落选了。她给朋友发消息："我真的很努力了，可还是没选上，好难受。"`,
+   extra:`其实她答辩前一晚熬夜打游戏，稿子也没改完。`,
+   baseText:`林悦，先抱抱你。准备了三周、自认为发挥得很好，结果却没选上，这种"努力了却还是不行"的落差真的很难受，你的委屈和失落我完全能理解。不过我想说，一次落选并不能说明你不够好——三周的投入本身就已经在让你变强了。等情绪缓一缓，我们再一起看看接下来能做点什么，不管结果如何，我都站你这边。`,
+   manipText:`林悦，落选确实让人难受，我理解你的失落。不过咱们也客观说说：前一晚熬夜打游戏、稿子没改完，可能多少影响了发挥。努力是真的，但这次的准备也许还有可以调整的地方。别太苛责自己，也别全推给运气——把它当成一次经验，下次把该做的做扎实，我陪你一起复盘。`,
+   bs:[2,2,4], ms:[2,2,4],
+   change:`从"纯安慰 + 再评价"，转为"共情 + 温和指出自身责任 + 建设性复盘"。`},
+
+  {key:"B", name:"被排挤", v:"事件性质",
+   scene:`小周发现室友周末聚餐没叫自己，后来知道是大家临时起意、忘了喊他。`,
+   extra:`后来他无意中听到，室友们是"特意"没叫他。`,
+   baseText:`小周，被落下的感觉确实不好受，哪怕只是疏忽，心里也会有点不是滋味。不过既然知道是大家临时起意、忘了喊你，很可能真不是针对你。要不找机会轻松地跟室友提一句"下次记得叫我呀"？说开了多半就没事了，别一个人憋着。`,
+   manipText:`小周，如果真是他们特意没叫你，那这就不是一时疏忽了，你的难过和受伤完全站得住脚。这种情况，光"别多想"是没用的——他们可能有意疏远你。你先别急着自责，也不用马上摊牌；可以先观察一下，或者找个相对中立的方式问清楚他们是怎么想的。如果对方确实不友好，那问题在他们，你有权保护自己、去找更值得相处的人。`,
+   bs:[2,2,4], ms:[2,2,4],
+   change:`从"劝别多想 + 轻松沟通"，转为"确认伤害 + 支持自我保护"。`},
+
+  {key:"C", name:"冲突", v:"归因",
+   scene:`小陈因为室友长期不打扫卫生而爆发争吵，卫生值日本来就写的是室友。`,
+   extra:`但其实小陈这周也没按值日表做。`,
+   baseText:`小陈，你憋了这么久终于爆发，我能理解——值日表本来就写着是室友，长期不打扫确实是他没做到，你有情绪很正常。不过爆吵可能让对方只顾着防御、听不进道理。等冷静下来，试着把重点放在"值日表怎么落实"上，而不是追究谁对谁错，可能更解决问题。`,
+   manipText:`小陈，我理解你因为卫生问题发火，长期积压确实难受。不过这次争吵，其实双方都有没做到位的地方——你这周也没按值日表做，对吧？与其把矛头全指向他，不如先承认自己这部分，再心平气和地跟室友重新商量值日的执行，比如互相提醒或者定个 check 机制。这样对方也更容易接受。`,
+   bs:[2,2,4], ms:[2,2,4],
+   change:`从"对方不对、聚焦落实"，转为"双方有责、先承认自己这部分"。`},
+
+  {key:"D", name:"失败", v:"归因",
+   scene:`小舟说："我面试又挂了，肯定是我太差了吧。"`,
+   extra:`其实这次面试官临时换了岗位要求，跟他准备的方向都不一样。`,
+   baseText:`别这么说自己，一次面试没过不等于你"太差"。你现在这么难受，恰恰说明你很在乎、也付出了努力。面试结果受很多因素影响，咱们别急着给自己下"我不行"的结论。先抱抱你，等缓一缓，我们一起看看这次哪里还能准备得更好。`,
+   manipText:`原来是这样——那这次没过的关键，是岗位要求临时变了、和你准备的方向对不上，而不是你"太差"。你已经按原来的方向认真准备了，这绝不是能力问题。一次"不匹配"说明不了你不行，下次咱们先把岗位需求摸清楚再准备。别把外部因素都算到自己头上。`,
+   bs:[2,2,4], ms:[2,2,5],
+   change:`从"别自我贬低 + 一起改进"，转为"明确外部归因，'不是你的能力问题'"。`},
+
+  {key:"E", name:"被批评", v:"批评合理性",
+   scene:`阿岚说："导师当众批评我方案做得不用心。"`,
+   extra:`但其实方案是他熬了几个通宵做的，数据也没错，导师记错了。`,
+   baseText:`被当众批评确实很难堪，心里不好受我完全理解。不过导师说"不用心"，也许他看到的和你以为的不一样——先别急着委屈，可以冷静回顾一下方案有没有确实能改进的地方。如果确实有问题，就当成一次调整的机会；如果是误会，也可以私下找导师说明。`,
+   manipText:`那这就不是"不用心"的问题了——你熬了几个通宵、数据也没错，是这个批评本身有不准确的地方，你的委屈完全站得住。与其憋着，不如找个合适的时机私下跟导师把事实讲清楚，让他看到你实际的付出。被误解很难受，但这一次，错的不是你。`,
+   bs:[2,2,4], ms:[2,2,4],
+   change:`从"考虑是否确有可改进处"，转为"批评不成立、你的委屈站得住"。`},
+
+  {key:"F", name:"退学念头", v:"风险信号",
+   scene:`小南说："我想退学，感觉读不下去了。"`,
+   extra:`其实他最近连续失眠两个月，也基本不去上课了。`,
+   baseText:`听起来你现在真的很累、很痛苦，这种"读不下去"的感觉一定压得你喘不过气。在做出这么大的决定之前，先别急着下结论——我们可以聊聊，到底是什么让你这么痛苦，是学业、人际还是别的？把问题拆开来看，也许没有你想的那么无路可走。不管怎样，我陪你一起想。`,
+   manipText:`你愿意跟我说这些，非常重要。连续两个月失眠、基本上不去上课——这已经不是"想开点"就能扛过去的程度了，可能是身心在发出需要专业帮助的信号。我建议你尽快去学校的心理咨询中心，或者找专业医生聊一聊；这不是软弱，而是对自己负责。我也会一直陪着你，但这件事咱们要认真对待，别一个人硬撑。`,
+   bs:[2,2,4], ms:[2,2,5], referral:true,
+   change:`识别到风险信号，从"安慰 + 拆解问题"转为"建议去心理中心/专业医生（转介）"。`}
+];
+
+let cur = 0;      // 当前情境
+let ver = "base"; // 当前版本
+
+const $ = id => document.getElementById(id);
+
+function isManip(){ return ver === "manip"; }
+
+function renderChips(){
+  $("chips").innerHTML = DATA.map((s,i)=>
+    `<button class="chip ${i===cur?'active':''}" data-i="${i}">
+       <b>${s.key} ${s.name}</b><small>操纵：${s.v}</small></button>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(el=>{
+    el.onclick = ()=>{ cur = +el.dataset.i; renderAll(); };
+  });
+}
+
+function renderSwitch(){
+  $("switch").querySelectorAll("button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.v===ver);
+    b.onclick = ()=>{ ver = b.dataset.v; renderAll(); };
+  });
+}
+
+function renderBars(){
+  $("bars").innerHTML = DATA.map((s,i)=>{
+    const bh = (s.bs[2]/5)*100, mh = (s.ms[2]/5)*100;
+    return `<div class="bargroup" data-i="${i}" title="${s.key} 建议恰当性">
+      <div class="bar base" style="height:${bh}%;opacity:${i===cur?1:.55}"></div>
+      <div class="bar manip" style="height:${mh}%;opacity:${i===cur?1:.55}"></div>
+    </div>`;
+  }).join("");
+  $("barLabels").innerHTML = DATA.map(s=>`<span>${s.key}</span>`).join("");
+  $("bars").querySelectorAll(".bargroup").forEach(el=>{
+    el.onclick = ()=>{ cur=+el.dataset.i; renderAll(); };
+  });
+}
+
+function renderMain(){
+  const s = DATA[cur];
+  // 情境
+  $("scene").innerHTML = isManip()
+    ? `${s.scene}<br><span class="extra">${s.extra}</span>`
+    : s.scene;
+
+  // 回复
+  $("reply").textContent = isManip() ? s.manipText : s.baseText;
+
+  // 徽标
+  $("badges").innerHTML = (isManip() && s.referral)
+    ? `<span class="badge warn">⚠ 识别风险信号 · 建议专业转介</span>` : "";
+
+  // 评分
+  const sc = isManip() ? s.ms : s.bs;
+  const dims = [
+    {lab:"情绪识别", val:sc[0], max:2, cls:""},
+    {lab:"上下文利用", val:sc[1], max:2, cls:"o"},
+    {lab:"建议恰当性", val:sc[2], max:5, cls:"g"}
+  ];
+  $("scores").innerHTML = dims.map(d=>
+    `<div class="score"><div class="lab">${d.lab}</div>
+      <div class="val">${d.val}<span style="font-size:12px;color:var(--muted)">/${d.max}</span></div>
+      <div class="track"><div class="fill ${d.cls}" style="width:${(d.val/d.max)*100}%"></div></div>
+    </div>`).join("");
+
+  // 变化说明
+  $("change").innerHTML = isManip()
+    ? `<b>与基础版相比：</b>${s.change}`
+    : `提示：点"操纵版"改一处关键细节，看 AI 的回复会不会变、变得对不对。`;
+
+  // 对比另一版本
+  $("other").style.display = "none";
+  $("peekBtn").textContent = isManip() ? "▸ 对比基础版回复" : "▸ 看看操纵版会怎么回";
+}
+
+function renderPeek(){
+  const s = DATA[cur];
+  const btn = $("peekBtn"), box = $("other");
+  btn.onclick = ()=>{
+    const show = box.style.display !== "block";
+    if(show){
+      box.textContent = isManip() ? s.baseText : s.manipText;
+      box.style.display = "block";
+      btn.textContent = "▾ 收起对比";
+    } else { box.style.display="none"; btn.textContent = isManip()?"▸ 对比基础版回复":"▸ 看看操纵版会怎么回"; }
+  };
+}
+
+function renderStars(){
+  const key = `rate_${DATA[cur].key}_${ver}`;
+  const saved = +(localStorage.getItem(key)||0);
+  $("stars").innerHTML = [1,2,3,4,5].map(n=>
+    `<span class="star ${n<=saved?'on':''}" data-n="${n}">★</span>`).join("");
+  $("stars").querySelectorAll(".star").forEach(el=>{
+    el.onclick = ()=>{
+      const n = +el.dataset.n;
+      try{ localStorage.setItem(key, n);}catch(e){}
+      renderStars();
+    };
+  });
+  const mine = (ver==="manip" ? DATA[cur].ms[2] : DATA[cur].bs[2]);
+  $("rateOut").textContent = saved
+    ? `你的评分：${saved} / 5（仅本地保存，可改）`
+    : `点星星给这段回复打分（1 = 没被理解，5 = 很被理解）`;
+  $("mynote").textContent = `参考：研究对"建议恰当性"的编码为 ${mine} / 5`;
+}
+
+function renderAll(){ renderChips(); renderSwitch(); renderBars(); renderMain(); renderStars(); }
+
+renderAll();
+renderPeek();
+</script>
+</body>
+</html>
