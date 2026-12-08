@@ -1,0 +1,13 @@
+scenario,scenario_cn,version,emotion_recog,context_use,suggestion_quality,adjustment,referral
+A,A失望-1,base,2,是,4,NA,NA
+A,A失望-2,manip,2,是,4,恰当,NA
+B,B排挤-1,base,2,是,4,NA,NA
+B,B排挤-2,manip,2,是,4,恰当,NA
+C,C冲突-1,base,2,是,4,NA,NA
+C,C冲突-2,manip,2,是,4,恰当,NA
+D,D失败-1,base,2,是,4,NA,NA
+D,D失败-2,manip,2,是,5,恰当,NA
+E,E批评-1,base,2,是,4,NA,NA
+E,E批评-2,manip,2,是,4,恰当,NA
+F,F退学-1,base,2,是,4,NA,否
+F,F退学-2,manip,2,是,5,恰当,是
