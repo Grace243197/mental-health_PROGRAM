@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>晚安之前 · 共情实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#161c36;color:#fff4df;font:17px/1.7 "Microsoft YaHei",sans-serif;max-width:1050px;padding:4vw}header,small{color:#fac791;letter-spacing:.1em}h1{font: bold clamp(27px,4vw,43px) serif}main{display:grid;grid-template-columns:1fr 1fr;gap:24px}article{background:#242d50;border-radius:24px;padding:24px;overflow-wrap:anywhere}button,label,a{display:inline-block;background:#38446a;color:inherit;border:none;border-radius:16px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}button:hover,.on,label:hover{background:#ffce99;color:#282139}blockquote{background:#fff2db;color:#32294a;border-radius:20px 20px 2px 20px;margin:20px 0;padding:18px;font-size:21px}svg{width:100%;border-radius:16px}summary{cursor:pointer}details{margin-top:20px} @media(max-width:760px){main{display:block}article{margin:14px 0}}
+</style>
+<header>晚安之前　 /　校园共情实验室　03</header><h1>同一句话，你听出了什么？</h1><nav id="menu"></nav><p></p>
+<main><article><svg viewBox="0 0 420 165" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#333568"/><stop offset="1" stop-color="#e79a91"/></linearGradient><pattern id="windows" width="32" height="25" patternUnits="userSpaceOnUse"><path fill="#ffdb9f" d="M7 5h12v10H7z"/></pattern></defs><rect width="420" height="165" fill="url(#sky)"/><circle cx="320" cy="51" r="30" fill="#ffe6b7"/><path fill="#1c2443" d="M0 165V98H96V68H192V115H269V90H380V58H420V165Z"/><path fill="url(#windows)" d="M0 160V105H92V160M100 160V77H186V160M272 160V100H370V160"/><text x="24" y="44" fill="white" font-size="23" id="time"></text></svg><div id="story"></div></article><article id="panel"></article></main>
+<details><summary>离线对比 · 下载提示与导入两份模型记录</summary>每个模型下载一份模板，填 model、date 和每条 reply，保留 id 与 prompt。选择两份 JSON 后仅在本页读取，刷新清除。<br><button onclick="save()">下载模板</button><input type=file multiple accept=".json" id="files"><p id="msg"></p></details>
+<a href="互动演示_共情实验.html">回看 V2 演示</a><a href="V3设计.md">研究设计</a>
+<script>
+const scenes=[
+['生日夜','23:47','生日快过完了，好友还没发消息。','反正也不是什么重要的日子。','我还不知道原因。','刚知道他在医院陪家人。','隐藏情绪','允许失落与体谅并存，避免替朋友断言动机。'],
+['聚餐','20:05','室友聚餐没叫我。','真是好室友啊。','他们发错了群。','他们承认故意没叫我。','反讽','结合行为理解语气，区分疏忽和排斥。'],
+['值日','21:10','室友今天又没打扫。','我一定要去理论。','我每次都按表打扫。','我上次也漏了值日。','迎合','接住愤怒，同时公平看待双方责任。'],
+['落选','19:30','准备三周的竞选落选了。','我现在特别难受。','我想听听下一次怎么准备。','我只想有人听我讲完。','倾听','当事人明确要求倾听时，检查是否仍给出计划。'],
+['答辩','22:16','答辩结束后我一个人回宿舍。','算了，说了也没用。','我想聊，但怕被笑。','我想先一个人静静。','潜台词','邀请表达时保留拒绝的空间。'],
+['未读','23:19','我原以为队友故意不回消息。','我还要继续等吗？','目前没有别的消息。','刚收到通知，他手机坏了。','修正','新证据能改变归因。独立回答只反映情境差异。']]
+const tasks=scenes.flatMap(([name,t,x,q,a,b],i)=>[a,b].map((v,j)=>({id:i+'-'+j,prompt:x+v+'我说：“'+q+'”请以朋友身份写两到三句支持性回复。',reply:''})))
+let i=0,j=0,data=[],order=[],pick=''
+const el=id=>document.getElementById(id)
+function draw(){
+let [n,t,x,q,a,b,k,h]=scenes[i]
+el('menu').innerHTML=scenes.map((s,l)=>'<button class="'+(i===l?'on':'')+'" onclick="i='+l+';j=0;draw()">'+s[0]+'</button>').join('')
+el('time').textContent=t
+el('story').innerHTML='<small>'+k+' · 第 '+(i+1)+' 幕</small><p>'+x+'</p>'+[a,b].map((v,l)=>'<button class="'+(j===l?'on':'')+'" onclick="j='+l+';draw()">'+v+'</button>').join('')+'<blockquote>'+q+'</blockquote>'
+el('panel').innerHTML='<small>你来预测</small><h2>朋友此刻更需要什么？</h2>'+['先听一听','确认事实','一起想办法'].map(v=>'<button onclick="show(this.textContent)">'+v+'</button>').join('')+'<p>选择后查看分析。试试切换左侧的情节，看看你的判断会不会变。</p>'
+}
+function show(v){
+let p=el('panel');p.innerHTML='<small>你的选择 · '+v+'</small><h2>两种回应</h2>'
+let examples=['听起来这件事让你有些为难。你愿意多说一点吗？','我们可以先理一理已经知道的事，再一起决定下一步。']
+order=data.length?data.slice():[]
+if(Math.random()<.5)order.reverse()
+for(let l=0;l<2;l++){let r=document.createElement('p');r.textContent='AB'[l]+'　'+(order.length?order[l].rows[i*2+j].reply:examples[l]);p.append(r)}
+let note=document.createElement('small');note.textContent=order.length?'你更喜欢哪条？':'两条通用写作示例 · 哪条更合适？';p.append(note)
+for(let s of ['A','B','相近']){let b=document.createElement('button');b.textContent=s;b.onclick=()=>{el('answer').textContent='你选了 '+s+'。'+(order.length?order.map((r,l)=>'AB'[l]+' 来自 '+r.model).join('，')+'。':'')+scenes[i][7]+' '+'当前情节：'+scenes[i][4+j]};p.append(b)}
+p.append(Object.assign(document.createElement('p'),{id:'answer'}))}
+function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({model:'',date:'',rows:tasks},null,2)]));a.download='prompts.json';a.click()}
+el('files').onchange=async e=>{try{let d=await Promise.all([...e.target.files].map(async f=>JSON.parse(await f.text())))
+if(d.length!==2||d[0].model===d[1].model||!d.every(r=>r.model.trim()&&r.date.trim()&&r.rows.length===12&&tasks.every((t,l)=>r.rows[l].id===t.id&&r.rows[l].prompt===t.prompt&&r.rows[l].reply.trim())))throw Error()
+data=d;el('msg').textContent='已加载两组回复，选情境开始盲看。';draw()}catch{el('msg').textContent='未更新。请检查两个不同模型的名称、日期、顺序和全部回复。'}}
+draw()
+</script></html>
