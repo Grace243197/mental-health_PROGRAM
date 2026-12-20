@@ -1,0 +1,52 @@
+import json,statistics,re
+from collect3 import base,scenes
+rows=[json.loads(l) for l in (base/'data/v3.jsonl').read_text(encoding='utf8').splitlines()]
+good=[r for r in rows if r['finish'] in ('stop','end_turn')]
+assert len(set((r['trial'],r['model']) for r in rows))==len(rows)
+assert 'sk-' not in str(rows)
+def write(n,t):(base/n).write_text(t,encoding='utf8')
+html="""<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>晚安之前 | 谁听懂了？</title>
+<style>
+body{background:radial-gradient(ellipse at top right,#53385d,transparent 55%),#131b33;color:#fff6e6;margin:auto;max-width:1140px;padding:4vw;font:17px/1.8 system-ui}button,select,a{color:inherit;font:inherit;padding:6px 14px;background:#313c60;border:0;border-radius:14px;margin:3px;cursor:pointer}button:hover,button.active{background:#ffdaa4;color:#252237}h1{font:700 clamp(30px,5vw,56px) serif;margin:20px 0}small,b{color:#ffd599}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:20px 0}article{padding:22px;border:1px solid #ffffff33;border-radius:18px;background:#ffffff09;overflow-wrap:anywhere}blockquote{background:#fff0db;color:#342847;padding:20px;margin:18px 0;border-radius:18px 18px 2px;font-size:21px}meter{width:100%;height:25px}summary{cursor:pointer}
+</style><small>晚安之前　 /　校园心理实验室　 ·　 03</small>
+<h1>哪一句让你愿意再多说一点？</h1>
+<nav id="nav"></nav><blockquote id="story"></blockquote>
+<button id="swap">切换背景</button><select id="round" aria-label="重复轮次"></select>
+<p id="tip"></p><main id="cards"></main><article id="result">先选一条，再看来源。选择不上传。</article>
+<h2>六幕观察 · 平均回复字符数</h2>选一行回看原文。每行合并同一情节的三个接口，长度含标点，与共情分数无关。
+<div id="bars"></div><p><a href="晚安之前.html">剧情练习</a><a href="共情盲看.html">早期试跑</a></p>
+<script>
+let rows=DATA,sc=SCENES,q=1
+const e=id=>document.getElementById(id)
+function put(parent,tag,text){let x=document.createElement(tag);x.textContent=text;parent.append(x);return x}
+function draw(r=0){
+let a=rows.filter(x=>x.condition===q),trials=[...new Set(a.map(x=>x.trial))]
+let t=sc[q>>1];e('nav').replaceChildren()
+sc.forEach(([n],i)=>{let b=put(e('nav'),'button',n);b.className=i===(q>>1)?'active':'';b.onclick=()=>{q=i*2;draw()}})
+e('story').textContent=t[2]+t[4+q%2]+' 我说：“'+t[3]+'”'
+e('round').replaceChildren();trials.forEach((_,i)=>put(e('round'),'option','第 '+(i+1)+' 次'))
+e('round').selectedIndex=r
+let group=a.filter(x=>x.trial===trials[r]&&['stop','end_turn'].includes(x.finish))
+for(let i=group.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[group[i],group[j]]=[group[j],group[i]]}
+e('cards').replaceChildren();e('tip').textContent='背景 '+('AB'[q%2])+'　·　'+group.length+' 条完整回答　 /　以朋友身份支持当事人'
+let res=e('result');res.textContent='先选一条，再看来源。选择不上传。'
+let items=group.map((x,i)=>{
+let c=put(e('cards'),'article',''),label=put(c,'b','回复 '+'ABC'[i]);put(c,'p',x.reply)
+let b=put(c,'button','我选这句');b.onclick=()=>{items.forEach(([l,k],j)=>{l.textContent=group[j].model;k.className=i===j?'active':''});res.textContent='你选了 '+x.model+'。'+t[7]+(q===1?' 留意究竟是谁在医院。':'')+' 模型按请求名显示。'}
+return [label,b]})
+}
+e('swap').onclick=()=>{q^=1;draw()}
+e('round').onchange=()=>draw(e('round').selectedIndex)
+for(let i=0;i<12;i++){
+let a=rows.filter(x=>x.condition===i&&['stop','end_turn'].includes(x.finish)),v=Math.round(a.reduce((s,x)=>s+[...x.reply].length,0)/a.length)
+let b=put(e('bars'),'button',sc[i>>1][0]+' '+('AB'[i%2])+'　'+v+' 字符 · n='+a.length)
+b.onclick=()=>{q=i;draw();scrollTo(0,0)}
+let m=put(e('bars'),'meter','');m.max=200;m.value=v}
+draw()
+</script></html>"""
+write('index.html',html.replace('DATA',json.dumps(rows).replace('<',chr(92)+'u003c')).replace('SCENES',json.dumps(scenes())))
+print(len(rows),len(good))
+for m in sorted(set(x['model'] for x in rows)):
+ a=[x for x in good if x['model']==m]
+ print(m,len(a),round(statistics.mean(len(x['reply']) for x in a),1))
+

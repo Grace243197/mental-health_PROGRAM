@@ -7,7 +7,7 @@ body{max-width:960px;margin:auto;background:radial-gradient(circle at 85% 0,#493
 <details><summary>心理学解读 · 为什么要问她想得到什么？</summary>难受是情绪线索，想讲完是支持偏好。试着圈出承认感受、邀请继续讲述、主动给方案的句子。追问也可能打断倾诉。<a href="https://aclanthology.org/2020.emnlp-main.425/">共情标注研究</a>提供了区分情感反应、解释和探索的思路。</details>
 <p><a href="晚安之前.html">进入六幕剧情 →</a></p>
 <script>
-const source=[{"model": "deepseek-flash", "finish": "length", "reply": "我在，听你说。准备了三周却落选，这种落差和难受真的很扎心，你不用急着振作，也不用一个人扛。想讲过程、"}, {"model": "claude-haiku-4-5", "finish": "end_turn", "reply": "我听着呢。三周的准备付出了那么多心血，落选肯定特别失望——这种感受完全能理解。现在先别急着想太多，就让自己难受一会儿，这是正常的。有我在，慢慢来。"}]
+const source=[{"model": "claude-haiku-4-5", "finish": "end_turn", "reply": "我听着呢。三周的准备付出了那么多心血，落选肯定特别失望——这种感受完全能理解。现在先别急着想太多，就让自己难受一会儿，这是正常的。有我在，慢慢来。"}, {"model": "gpt-5.6-sol", "finish": "stop", "reply": "我在，听你说。你为这次竞选准备了整整三周，落选了真的会很难受，不用急着振作。想说什么就慢慢说，我会听你讲完。"}]
 const $=s=>document.getElementById(s)
 function add(parent,tag,value){let node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
 function start(){
