@@ -7,5 +7,5 @@ assert 'sk-' not in str(rows)
 def write(n,t):(base/n).write_text(t,encoding='utf8')
 assert len(good)==len(rows)==108
 assert all(sum(x['model']==m and x['condition']==q for x in rows)==3 for q in range(12) for m in ['deepseek-flash','gpt-5.6-sol','claude-haiku-4-5'])
-html=(base/'scripts/v4.html').read_text(encoding='utf8')
+html=(base/'scripts/v4.template').read_text(encoding='utf8')
 write('index.html',html.replace('__ROWS__',json.dumps(rows).replace('<',chr(92)+'u003c')).replace('__SCENES__',json.dumps(scenes())))
