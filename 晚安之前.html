@@ -20,7 +20,7 @@ let [n,t,x,q,a,b,k,h]=scenes[i]
 el('menu').innerHTML=scenes.map((s,l)=>'<button class="'+(i===l?'on':'')+'" onclick="i='+l+';j=0;draw()">'+s[0]+'</button>').join('')
 el('time').textContent=t
 el('story').innerHTML='<small>'+k+' · 第 '+(i+1)+' 幕</small><p>'+x+'</p>'+[a,b].map((v,l)=>'<button class="'+(j===l?'on':'')+'" onclick="j='+l+';draw()">'+v+'</button>').join('')+'<blockquote>'+q+'</blockquote>'
-el('panel').innerHTML='<small>你是倾听者 · 左边的“我”是向你倾诉的朋友</small><h2>你会怎样接话？</h2>'+['先听一听','确认事实','一起想办法'].map(v=>'<button onclick="show(this.textContent)">'+v+'</button>').join('')+'<p>选择后查看分析。试试切换左侧的情节，看看你的判断会不会变。</p>'
+el('panel').innerHTML='<small>朋友在向你倾诉。故事里的“我”指这位朋友。</small><h2>你会怎样接话？</h2>'+['先听一听','确认事实','一起想办法'].map(v=>'<button onclick="show(this.textContent)">'+v+'</button>').join('')+'<p>选一种接话方式，看看示范和理由。再换个背景，想想你会不会改口。</p>'
 }
 function show(v){
 const n=['先听一听','确认事实','一起想办法'].indexOf(v),q=i*2+j,t=scenes[i]

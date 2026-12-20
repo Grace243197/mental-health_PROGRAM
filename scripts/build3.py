@@ -9,7 +9,7 @@ html="""<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport con
 <style>
 body{background:radial-gradient(ellipse at top right,#53385d,transparent 55%),#131b33;color:#fff6e6;margin:auto;max-width:1140px;padding:4vw;font:17px/1.8 system-ui}button,select,a{color:inherit;font:inherit;padding:6px 14px;background:#313c60;border:0;border-radius:14px;margin:3px;cursor:pointer}button:hover,button.active{background:#ffdaa4;color:#252237}h1{font:700 clamp(30px,5vw,56px) serif;margin:20px 0}small,b{color:#ffd599}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:20px 0}article{padding:22px;border:1px solid #ffffff33;border-radius:18px;background:#ffffff09;overflow-wrap:anywhere}blockquote{background:#fff0db;color:#342847;padding:20px;margin:18px 0;border-radius:18px 18px 2px;font-size:21px}meter{width:100%;height:25px}summary{cursor:pointer}
 </style><small>晚安之前　 /　校园心理实验室　 ·　 03</small>
-<h1>哪一句让你愿意再多说一点？</h1><p>你是观察者。引号里的“我”是倾诉者，三条回复由 DeepSeek、GPT 和 Claude 分别扮演倾听的朋友写出。字母顺序随机。</p><small>每组都是同一题重新生成的三条回复。换组看表现是否稳定，换背景看回应是否调整。</small>
+<h1>哪条回复最贴合倾诉者的需要？</h1><p>你来评价三条回复。每轮，DeepSeek、GPT 和 Claude 都以倾诉者的朋友身份各回答一次。</p><small>三轮使用同一道题，彼此独立。换轮次看回答是否稳定，换背景看回答怎样变化。每次展示时，A、B、C 都会随机排列。</small>
 <nav id="nav"></nav><blockquote id="story"></blockquote>
 <button id="swap">切换背景</button><select id="round" aria-label="重复轮次"></select>
 <p id="tip"></p><main id="cards"></main><article id="result">先选一条，再看来源。选择不上传。</article>
@@ -25,12 +25,12 @@ function draw(r=0){
 let a=rows.filter(x=>x.condition===q),trials=[...new Set(a.map(x=>x.trial))]
 let t=sc[q>>1];e('nav').replaceChildren()
 sc.forEach(([n],i)=>{let b=put(e('nav'),'button',n);b.className=i===(q>>1)?'active':'';b.onclick=()=>{q=i*2;draw()}})
-e('story').textContent=t[2]+t[4+q%2]+' 我说：“'+t[3]+'”'
-e('round').replaceChildren();trials.forEach((_,i)=>put(e('round'),'option','同题样本组 '+(i+1)))
+e('story').textContent='倾诉者说：“'+t[2]+t[4+q%2]+' '+t[3]+'”'
+e('round').replaceChildren();trials.forEach((_,i)=>put(e('round'),'option','同题第 '+(i+1)+' 轮'))
 e('round').selectedIndex=r
 let group=a.filter(x=>x.trial===trials[r]&&['stop','end_turn'].includes(x.finish))
 for(let i=group.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[group[i],group[j]]=[group[j],group[i]]}
-e('cards').replaceChildren();e('tip').textContent='背景 '+('AB'[q%2])+'　·　'+group.length+' 条完整回答　 /　以朋友身份支持当事人'
+e('cards').replaceChildren();e('tip').textContent='背景 '+('AB'[q%2])+'　·　'+group.length+' 条 AI 回复（均扮演朋友） · 第 '+(r+1)+' 轮，共 3 轮'
 let res=e('result');res.setAttribute('aria-live','polite');res.textContent='先选一条，再看来源。选择不上传。'
 if(params.has("strategy")&&q===+params.get("q"))res.textContent="你刚才选了"+["先听一听","确认事实","一起想办法"][params.get("strategy")]+"。哪条回复最符合这个需要？"
 let items=group.map((x,i)=>{
