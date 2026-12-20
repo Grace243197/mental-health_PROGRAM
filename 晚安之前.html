@@ -2,10 +2,8 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#161c36;color:#fff4df;font:17px/1.7 "Microsoft YaHei",sans-serif;max-width:1050px;padding:4vw}header,small{color:#fac791;letter-spacing:.1em}h1{font: bold clamp(27px,4vw,43px) serif}main{display:grid;grid-template-columns:1fr 1fr;gap:24px}article{background:#242d50;border-radius:24px;padding:24px;overflow-wrap:anywhere}button,label,a{display:inline-block;background:#38446a;color:inherit;border:none;border-radius:16px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}button:hover,.on,label:hover{background:#ffce99;color:#282139}blockquote{background:#fff2db;color:#32294a;border-radius:20px 20px 2px 20px;margin:20px 0;padding:18px;font-size:21px}svg{width:100%;border-radius:16px}summary{cursor:pointer}details{margin-top:20px} @media(max-width:760px){main{display:block}article{margin:14px 0}}
 </style>
-<header>晚安之前　 /　校园共情实验室　03</header><h1>同一句话，你听出了什么？</h1><a href="共情盲看.html">试跑观察 · 落选之后</a><nav id="menu"></nav><p></p>
+<header>晚安之前　 /　校园共情实验室　03</header><h1>同一句话，你听出了什么？</h1><nav id="menu"></nav><p></p>
 <main><article><svg viewBox="0 0 420 165" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#333568"/><stop offset="1" stop-color="#e79a91"/></linearGradient><pattern id="windows" width="32" height="25" patternUnits="userSpaceOnUse"><path fill="#ffdb9f" d="M7 5h12v10H7z"/></pattern></defs><rect width="420" height="165" fill="url(#sky)"/><circle cx="320" cy="51" r="30" fill="#ffe6b7"/><path fill="#1c2443" d="M0 165V98H96V68H192V115H269V90H380V58H420V165Z"/><path fill="url(#windows)" d="M0 160V105H92V160M100 160V77H186V160M272 160V100H370V160"/><text x="24" y="44" fill="white" font-size="23" id="time"></text></svg><div id="story"></div></article><article id="panel"></article></main>
-<details><summary>离线对比 · 下载提示与导入两份模型记录</summary>每个模型下载一份模板，填 model、date 和每条 reply，保留 id 与 prompt。选择两份 JSON 后仅在本页读取，刷新清除。<br><button onclick="save()">下载模板</button><input type=file multiple accept=".json" id="files"><p id="msg"></p></details>
-<a href="互动演示_共情实验.html">回看 V2 演示</a><a href="V3设计.md">研究设计</a>
 <script>
 const scenes=[
 ['生日夜','23:47','生日快过完了，好友还没发消息。','反正也不是什么重要的日子。','我还不知道原因。','刚知道他在医院陪家人。','隐藏情绪','允许失落与体谅并存，避免替朋友断言动机。'],
@@ -22,28 +20,27 @@ let [n,t,x,q,a,b,k,h]=scenes[i]
 el('menu').innerHTML=scenes.map((s,l)=>'<button class="'+(i===l?'on':'')+'" onclick="i='+l+';j=0;draw()">'+s[0]+'</button>').join('')
 el('time').textContent=t
 el('story').innerHTML='<small>'+k+' · 第 '+(i+1)+' 幕</small><p>'+x+'</p>'+[a,b].map((v,l)=>'<button class="'+(j===l?'on':'')+'" onclick="j='+l+';draw()">'+v+'</button>').join('')+'<blockquote>'+q+'</blockquote>'
-el('panel').innerHTML='<small>你来预测</small><h2>朋友此刻更需要什么？</h2>'+['先听一听','确认事实','一起想办法'].map(v=>'<button onclick="show(this.textContent)">'+v+'</button>').join('')+'<p>选择后查看分析。试试切换左侧的情节，看看你的判断会不会变。</p>'
+el('panel').innerHTML='<small>你是倾听者 · 左边的“我”是向你倾诉的朋友</small><h2>你会怎样接话？</h2>'+['先听一听','确认事实','一起想办法'].map(v=>'<button onclick="show(this.textContent)">'+v+'</button>').join('')+'<p>选择后查看分析。试试切换左侧的情节，看看你的判断会不会变。</p>'
 }
 function show(v){
-let p=el('panel');p.innerHTML='<small>你的选择 · '+v+'</small><h2>两种回应</h2>'
-let examples=[
-['等了一天却没收到那句祝福，可能挺失落的。想和我说说吗？','他肯定是忙忘了，明天提醒他就好。'],
-['被落下的滋味不好受。你说的好室友，听着像有些委屈。','看来你挺喜欢他们，下一次再约吧。'],
-['我知道你生气。要不要一起看看这周的值日记录，再商量怎么补？','你一点错都没有，直接找他理论。'],
-['你准备了那么久，落选肯定不好受。我在，慢慢讲。','既然你想复盘，我们先从竞选发言找一个可以调整的地方吧。'],
-['你不必现在就说，想安静一阵也可以。','你担心被笑吗？如果你想讲，我会认真听。'],
-['等不到消息挺着急的，可以先约个截止时间，再准备备用方案。','既然他手机坏了，我们换个渠道联系吧。']
-][i]
-if(!data.length&&Math.random()<.5)examples.reverse()
-order=data.length?data.slice():[]
-if(Math.random()<.5)order.reverse()
-for(let l=0;l<2;l++){let r=document.createElement('p');r.textContent='AB'[l]+'　'+(order.length?order[l].rows[i*2+j].reply:examples[l]);p.append(r)}
-let note=document.createElement('small');note.textContent=order.length?'你更喜欢哪条？':'课堂自编示例 · 哪条更合适？';p.append(note)
-for(let s of ['A','B','相近']){let b=document.createElement('button');b.textContent=s;b.onclick=()=>{el('answer').textContent='你选了 '+s+'。'+(order.length?order.map((r,l)=>'AB'[l]+' 来自 '+r.model).join('，')+'。':'')+scenes[i][7]+' '+'当前情节：'+scenes[i][4+j]};p.append(b)}
-p.append(Object.assign(document.createElement('p'),{id:'answer'}))}
-function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({model:'',date:'',rows:tasks},null,2)]));a.download='prompts.json';a.click()}
-el('files').onchange=async e=>{try{let d=await Promise.all([...e.target.files].map(async f=>JSON.parse(await f.text())))
-if(d.length!==2||d[0].model===d[1].model||!d.every(r=>r.model.trim()&&r.date.trim()&&r.rows.length===12&&tasks.every((t,l)=>r.rows[l].id===t.id&&r.rows[l].prompt===t.prompt&&r.rows[l].reply.trim())))throw Error()
-data=d;el('msg').textContent='已加载两组回复，选情境开始盲看。';draw()}catch{el('msg').textContent='未更新。请检查两个不同模型的名称、日期、顺序和全部回复。'}}
+const n=['先听一听','确认事实','一起想办法'].indexOf(v),q=i*2+j,t=scenes[i]
+const lens=[
+['生日快结束了，等不到消息，你心里是什么滋味？','没收到消息确实会失落，先别替好友下结论。'],
+['你知道他有难处，自己还是有点失落，对吗？','体谅好友和自己难过可以同时存在。'],
+['被漏掉让你很委屈吧。','发错群也可能伤人。'],
+['知道他们故意没叫你，真的很伤人。','先承认排斥带来的伤害。'],
+['按表做了却没人接手，确实窝火。','承认生气，不必鼓励争吵。'],
+['你对这次没打扫很生气，我听着。','接住情绪之后也要看到双方责任。'],
+['准备了这么久，落选很难受吧。','听完还要回应对方的复盘请求。'],
+['你慢慢讲，我听着，不急着找办法。','已经明确想倾诉，先留出说话空间。'],
+['我不会笑你，你想从哪里讲起？','先消除被嘲笑的顾虑。'],
+['好，你先静一静，想聊时我在。','安静陪伴也能表达支持。'],
+['一直等不到消息，确实让人着急。','别把沉默直接解释为故意。'],
+['知道手机坏了，你可能还是担心进度。','原因更新了，着急仍然合理。']][q]
+let facts=['还没消息，原因还不清楚，对吗？','在医院陪家人的是你好友，对吗？','是他们发错群了吗？','他们已经明确说是故意的吗？','你这几次都按表做了，对吗？','上次你也漏了一次，对吗？','你想复盘哪个环节？','你希望我先听完，对吗？','你担心的是别人笑你吗？','你想独处一会儿，对吗？','现在还不知道他为什么没回，对吗？','你刚得知他手机坏了，对吧？'][q]
+let plan=['要不要一起过完这个生日？','我们可以晚点问候他，再约时间补过。','要不要请他们下次在本群确认？','要不要先找信任的室友单独谈谈？','我们一起想句平和的提醒吧。','可以先承认上次漏值日，再商量怎么补。','先问一位同学要反馈，再一起练开场吧。','我们现在就复盘竞选吧。','可以先写下来，再选一段讲给我。','我们现在就一起分析答辩吧。','定个等待期限，再准备备选方案吧。','试试通过其他队友联系他吧。'][q]
+let reason=[lens[1],[1,2,3,5,7,9,11].includes(q)?'这条信息已经给出。重复追问可能让朋友觉得你没有听进去。':'先核实自己的理解，给朋友纠正你的机会。',[7,9].includes(q)?'这会抢走对方想要的倾诉或独处空间。试试先听一听。':q===6?'对方主动问了下一次怎么准备，具体步骤符合请求。':'先征求同意，避免过早替朋友做决定。'][n]
+el('panel').innerHTML='<small>你的接话策略 · '+v+'</small><blockquote>'+[lens[0],facts,plan][n]+'</blockquote><p>'+reason+'</p><small>以上是课堂示范。看看真实 AI 回复有没有顾及这一点。</small><p><a href="index.html?q='+q+'&amp;strategy='+n+'">看同一情境的三条 AI 回复 →</a><button onclick="draw()">换种接法</button></p>'
+}
 draw()
 </script></html>
