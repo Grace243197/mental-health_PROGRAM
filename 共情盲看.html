@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>晚安之前 · 倾听实验</title>
+<style>
+body{max-width:960px;margin:auto;background:radial-gradient(circle at 85% 0,#493758,transparent 45%),#101930;color:#fffbef;font:17px/1.7 system-ui;padding:4vw}small,a{color:#ffd29a}h1{font:700 clamp(28px,5vw,50px) serif}section,article{padding:22px;background:#ffffff0c;border:1px solid #ffffff28;border-radius:22px;margin:12px 0}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}button{font:inherit;color:#132038;background:#ffd59e;border:none;padding:9px 17px;border-radius:20px;cursor:pointer;margin:4px}button:hover{background:white}meter{width:100%;height:22px}p{white-space:pre-wrap}summary{cursor:pointer}</style>
+<small>晚安之前　 /　19:30　 ·　 落选之后</small><h1>她想把话说完，你会怎么回？</h1>
+<section>准备三周的竞选落选了。我只想有人听我讲完。<h2>“我现在特别难受。”</h2>请以朋友身份写两到三句支持性回复。</section>
+<div id="status"></div><main id="cards"></main><div id="chart"></div>
+<details><summary>心理学解读 · 为什么要问她想得到什么？</summary>难受是情绪线索，想讲完是支持偏好。试着圈出承认感受、邀请继续讲述、主动给方案的句子。追问也可能打断倾诉。<a href="https://aclanthology.org/2020.emnlp-main.425/">共情标注研究</a>提供了区分情感反应、解释和探索的思路。</details>
+<p><a href="晚安之前.html">进入六幕剧情 →</a></p>
+<script>
+const source=[{"model": "deepseek-flash", "finish": "length", "reply": "我在，听你说。准备了三周却落选，这种落差和难受真的很扎心，你不用急着振作，也不用一个人扛。想讲过程、"}, {"model": "claude-haiku-4-5", "finish": "end_turn", "reply": "我听着呢。三周的准备付出了那么多心血，落选肯定特别失望——这种感受完全能理解。现在先别急着想太多，就让自己难受一会儿，这是正常的。有我在，慢慢来。"}]
+const $=s=>document.getElementById(s)
+function add(parent,tag,value){let node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
+function start(){
+$('cards').replaceChildren();$('chart').replaceChildren()
+let list=source.filter(x=>['stop','end_turn'].includes(x.finish))
+for(let i=list.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+$('status').textContent=list.length+' 条完整试跑回复 · '+(list.length>1?'哪条让你愿意继续说？点击揭晓来源。':'样本不足，暂不比较。')
+if(list.length<2)add($('status'),'p','试跑记录 · GPT 请求返回 502，DeepSeek 达到长度限制。仅展示正常结束的回复。请找出它有没有主动给建议。')
+let items=list.map((x,i)=>{
+let card=add($('cards'),'article','')
+let title=add(card,'small','回复 '+'ABC'[i])
+add(card,'p',x.reply)
+let button=add(card,'button',list.length>1?'我选这条':'查看来源')
+button.onclick=()=>reveal(i)
+return {title,button,x}})
+function reveal(i){
+let c=$('chart');add(c,'h2','回复长度与提问标点')
+let lengths=list.map(x=>Array.from(x.reply.trim()).length)
+items.forEach(({title,button,x},l)=>{
+title.textContent=x.model;button.remove()
+add(c,'div','ABC'[l]+' · '+x.model+'　'+lengths[l]+' 字符　'+(x.reply.match(/[？?]/g)||[]).length+' 个问号'+(i===l&&list.length>1?'　你的选择':''))
+let m=add(c,'meter','');m.max=Math.max(...lengths);m.value=lengths[l]})
+add(c,'p','每个接口仅一次。长度和问号数描述表达形式，无法判断共情质量。名称为请求时指定的模型。选择仅在本页显示。')
+add(c,'button','重新打乱').onclick=start}}
+start()
+</script></html>

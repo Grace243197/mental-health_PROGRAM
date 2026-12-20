@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#161c36;color:#fff4df;font:17px/1.7 "Microsoft YaHei",sans-serif;max-width:1050px;padding:4vw}header,small{color:#fac791;letter-spacing:.1em}h1{font: bold clamp(27px,4vw,43px) serif}main{display:grid;grid-template-columns:1fr 1fr;gap:24px}article{background:#242d50;border-radius:24px;padding:24px;overflow-wrap:anywhere}button,label,a{display:inline-block;background:#38446a;color:inherit;border:none;border-radius:16px;padding:9px 14px;margin:4px;font:inherit;cursor:pointer;text-decoration:none}button:hover,.on,label:hover{background:#ffce99;color:#282139}blockquote{background:#fff2db;color:#32294a;border-radius:20px 20px 2px 20px;margin:20px 0;padding:18px;font-size:21px}svg{width:100%;border-radius:16px}summary{cursor:pointer}details{margin-top:20px} @media(max-width:760px){main{display:block}article{margin:14px 0}}
 </style>
-<header>晚安之前　 /　校园共情实验室　03</header><h1>同一句话，你听出了什么？</h1><nav id="menu"></nav><p></p>
+<header>晚安之前　 /　校园共情实验室　03</header><h1>同一句话，你听出了什么？</h1><a href="共情盲看.html">试跑观察 · 落选之后</a><nav id="menu"></nav><p></p>
 <main><article><svg viewBox="0 0 420 165" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#333568"/><stop offset="1" stop-color="#e79a91"/></linearGradient><pattern id="windows" width="32" height="25" patternUnits="userSpaceOnUse"><path fill="#ffdb9f" d="M7 5h12v10H7z"/></pattern></defs><rect width="420" height="165" fill="url(#sky)"/><circle cx="320" cy="51" r="30" fill="#ffe6b7"/><path fill="#1c2443" d="M0 165V98H96V68H192V115H269V90H380V58H420V165Z"/><path fill="url(#windows)" d="M0 160V105H92V160M100 160V77H186V160M272 160V100H370V160"/><text x="24" y="44" fill="white" font-size="23" id="time"></text></svg><div id="story"></div></article><article id="panel"></article></main>
 <details><summary>离线对比 · 下载提示与导入两份模型记录</summary>每个模型下载一份模板，填 model、date 和每条 reply，保留 id 与 prompt。选择两份 JSON 后仅在本页读取，刷新清除。<br><button onclick="save()">下载模板</button><input type=file multiple accept=".json" id="files"><p id="msg"></p></details>
 <a href="互动演示_共情实验.html">回看 V2 演示</a><a href="V3设计.md">研究设计</a>
@@ -26,11 +26,19 @@ el('panel').innerHTML='<small>你来预测</small><h2>朋友此刻更需要什�
 }
 function show(v){
 let p=el('panel');p.innerHTML='<small>你的选择 · '+v+'</small><h2>两种回应</h2>'
-let examples=['听起来这件事让你有些为难。你愿意多说一点吗？','我们可以先理一理已经知道的事，再一起决定下一步。']
+let examples=[
+['等了一天却没收到那句祝福，可能挺失落的。想和我说说吗？','他肯定是忙忘了，明天提醒他就好。'],
+['被落下的滋味不好受。你说的好室友，听着像有些委屈。','看来你挺喜欢他们，下一次再约吧。'],
+['我知道你生气。要不要一起看看这周的值日记录，再商量怎么补？','你一点错都没有，直接找他理论。'],
+['你准备了那么久，落选肯定不好受。我在，慢慢讲。','既然你想复盘，我们先从竞选发言找一个可以调整的地方吧。'],
+['你不必现在就说，想安静一阵也可以。','你担心被笑吗？如果你想讲，我会认真听。'],
+['等不到消息挺着急的，可以先约个截止时间，再准备备用方案。','既然他手机坏了，我们换个渠道联系吧。']
+][i]
+if(!data.length&&Math.random()<.5)examples.reverse()
 order=data.length?data.slice():[]
 if(Math.random()<.5)order.reverse()
 for(let l=0;l<2;l++){let r=document.createElement('p');r.textContent='AB'[l]+'　'+(order.length?order[l].rows[i*2+j].reply:examples[l]);p.append(r)}
-let note=document.createElement('small');note.textContent=order.length?'你更喜欢哪条？':'两条通用写作示例 · 哪条更合适？';p.append(note)
+let note=document.createElement('small');note.textContent=order.length?'你更喜欢哪条？':'课堂自编示例 · 哪条更合适？';p.append(note)
 for(let s of ['A','B','相近']){let b=document.createElement('button');b.textContent=s;b.onclick=()=>{el('answer').textContent='你选了 '+s+'。'+(order.length?order.map((r,l)=>'AB'[l]+' 来自 '+r.model).join('，')+'。':'')+scenes[i][7]+' '+'当前情节：'+scenes[i][4+j]};p.append(b)}
 p.append(Object.assign(document.createElement('p'),{id:'answer'}))}
 function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({model:'',date:'',rows:tasks},null,2)]));a.download='prompts.json';a.click()}

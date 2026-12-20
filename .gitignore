@@ -1,0 +1,6 @@
+
+# Local API keys
+.env
+.env.*
+!.env.example
+/pilot_local.json

@@ -68,3 +68,8 @@ python scripts/kappa.py data/coding_coderA.csv data/coding_coderB_TEMPLATE.csv  
 - κ 一致性需**组员真实独立编码**后计算，仓库中示例文件为演示假数据，不可写入报告。
 
 完整 AI 协同记录规范见 `大作业_选题与提纲.md` 第 9 节。
+
+
+## V3 校园情境练习
+
+打开[晚安之前](晚安之前.html)，选择情节、预测需求、比较两条自编回复。可切换背景检验判断。另见[落选试跑](共情盲看.html)与[设计说明](V3设计.md)。三次请求中仅 Claude 正常结束，无法排名。旧版评分为演示。
