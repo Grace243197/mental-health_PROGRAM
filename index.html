@@ -1,7 +1,7 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>晚安之前 · 谁最懂你？</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>晚安之前 · 我们真的会安慰别人吗？</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1080px;background:radial-gradient(ellipse at top right,#493961,transparent 65%),#11192f;color:#fff7ec;font:17px/1.75 system-ui;min-height:100vh;padding:22px 5% 64px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff24;padding-bottom:15px}button,a{cursor:pointer;color:inherit;background:#ffffff0b;border:1px solid #ffffff36;padding:10px 16px;border-radius:15px;font:inherit;text-decoration:none;margin:4px}button:hover,.on,button:focus-visible{color:#182138;background:#ffdaa4}h1{font:600 clamp(30px,5vw,52px)/1.3 serif;margin:16px 0}h2{font-size:21px}small,b,summary{color:#ffdaab}summary{cursor:pointer}small{letter-spacing:.04em}main{margin-top:28px}article,details{padding:20px;border-radius:22px;background:#ffffff09;border:1px solid #ffffff20;margin:12px 0}blockquote{background:#fff0db;color:#30253f;border-radius:20px 20px 2px;padding:18px;margin:14px 0;font-size:19px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}.grid article{display:flex;flex-direction:column}.grid button{margin-top:auto}svg{width:100%;border-radius:22px;display:block;margin:24px auto}mark{background:#ffdaab;color:#20162c}progress{width:100%;accent-color:#ffc684;height:14px}p{white-space:pre-line}em{color:#9de0d3;font-style:normal}button:disabled{cursor:default} @media(max-width:600px){body{padding:14px;font-size:16px}article{padding:14px}.grid{gap:2px}header button{font-size:14px}}
-</style>
+textarea{box-sizing:border-box;width:100%;min-height:145px;font:inherit;border-radius:18px;padding:18px;background:#fff5df;color:#13203a} @media print{body,article,blockquote,small,b,em{background:white;color:black}button,header,details{display:none}article{break-inside:avoid}} </style>
 <header><b>晚安之前</b><button id="nav">研究实验室 ↗</button></header>
 <main id="app"></main>
 <template id="night"><svg viewBox="0 0 800 160" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#292953"/><stop offset="1" stop-color="#cd827f"/></linearGradient><pattern id="win" width="43" height="28" patternUnits="userSpaceOnUse"><path fill="#ffdb9f" d="M7 5h14v12H7z"/></pattern></defs><path fill="url(#sky)" d="M0 0H800V160H0z"/><circle cx="604" cy="61" r="36" fill="#ffdfab"/><path fill="#192441" d="M0 160V61H130V90H250V124H364V86H490V133H660V70H800V160Z"/><path fill="url(#win)" d="M0 157V65H128V157M141 157V97H236V157M382 157V94H478V157M673 157V74H800V157"/><g fill="white"><circle cx="120" cy="32" r="2"/><circle cx="320" cy="63" r="2"/><circle cx="702" cy="29" r="2"/><circle cx="535" cy="36" r="1.5"/></g></svg></template>
@@ -27,19 +27,63 @@ let historyList=[],deck=[],stage=home,labOn=false,focusScene=3
 function go(fn){stage=fn;fn()}
 nav.onclick=()=>{labOn=!labOn;nav.textContent=labOn?'返回体验':'研究实验室 ↗';labOn?lab():stage()}
 const params=new URLSearchParams(location.search)
-function home(){clear();put('small','校园来信　 /　六个夜晚');put('h1','谁的安慰最打动你？')
+const skills=[
+['情绪确认','试着说出感受，留给对方纠正你的机会。','别想太多了。','没等到那条祝福，你有些失落吗？','好友没来看我的演出。我说无所谓，可我总在看门口。','你一直在等他来，是不是有点失落？我愿意听你讲讲。','淡化感受','你确定对方真的不在乎吗？','失落|难过|在意|不好受|期待|委屈'],
+['事实与猜测','先描述发生了什么，再区分事实与推测。','他们肯定讨厌你。','没被叫上确实不好受。你知道他们怎么安排的吗？','同组同学另开了一个群，我不知道是不是针对我。','看到新群肯定不好受。现在还不知道原因，要一起确认一下吗？','断言动机','缺席是真实的，动机还需要证据。','不确定|不知道|确认|问问|可能|了解'],
+['理解不等于站队','理解愤怒，同时给双方留出承担责任的空间。','都是他的错。','你很生气我能理解。上次漏值日的事，你想怎么跟他说？','队友今天迟交了，我特别气。虽然我昨天也迟交过。','等进度很着急吧。要不要先说说昨天的情况，再约个双方都能遵守的时间？','一味站队','承认感受不要求同意所有指责。','双方|昨天|一起|约|各自|沟通'],
+['支持匹配','给办法之前，问对方想听什么。','你应该立刻复盘。','想让我陪你说一会儿，还是一起想办法？','投了十份简历都没回音，今晚我只想吐槽。','等了这么久没消息，真的挺挫败的。你慢慢说，我听着。','急着指导','对方明确想倾诉，建议可以晚一点给。','听|慢慢说|陪|吐槽|讲完'],
+['尊重边界','允许暂停，说明以后仍能找到你。','快告诉我，别憋着。','想静一静也好。等你愿意聊，我在。','面试结束了，我现在不想谈结果。','好，先休息吧。什么时候想聊都可以来找我。','逼人表达','关心也可以表现为不追问。','休息|不说|没关系|等你|随时|静静|不问'],
+['更新归因','用新证据修正先前的解释。','他一直都不在乎你。','手机坏了能解释失联。还有其他方式可以联系吗？','我以为搭档故意爽约，刚得知地铁临时停运了。','等了很久确实着急。停运可能耽误了他，要不要约个新时间？','忽略新证据','新线索能改变解释，也不抹去等待的感受。','停运|地铁|交通|改约|耽误|改时间']]
+let pre,post,quick=false
+const checks=[['朋友考试失利，说想先讲完，你会怎么接？',['我帮你分析错题。','你慢慢说，我听着。','别想太多。'],['提供办法','留出倾诉空间','尝试安慰'],1],['朋友交换申请落选，说今晚只想有人听。你会怎么回？',['我在，你想从哪里开始讲？','再申请一次就好。','先改申请书吧。'],['留出倾诉空间','尝试安慰','提供办法'],0]]
+function test(n){clear();let [q,a]=checks[n];put('small',n?'离场练习 · 换个场景试一次':'入场练习 · 记下你的第一反应');put('h2',q)
+a.forEach((s,i)=>btn(s,()=>{if(n){post=i;go(report)}else{pre=i;go(choose)}}))}
+function lesson(){let d=current(),s=skills[d.i];clear()
+put('small','第 '+(historyList.length+1)+' 幕 · 回信编辑部 / 教学改写')
+put('h2','哪句话更符合这里的需要？')
+put('p',scenes[d.i][2]+scenes[d.i][5])
+if(d.edit==null){d.opts??=shuffle([2,3]);d.opts.forEach(k=>btn(s[k],()=>{d.edit=k;lesson()}));return}
+put('p','你选了「'+s[d.edit]+'」')
+put('h2',d.edit===3?'你留意到了关键线索':'再读一遍，哪里可以调整？')
+card(d.i,app)
+btn('换我来安慰朋友 →',()=>go(practice),app,true)}
+function card(i,p){let s=skills[i],a=put('article','',p);put('small','技巧 0'+(i+1)+' · '+s[0],a);put('h2',s[1],a);put('p','「'+s[2]+'」可能'+s[6]+'。'+s[7],a);put('blockquote',s[3],a);put('p','换个情境 · '+s[4]+'\n可以试试 · '+s[5],a)}
+function practice(){clear();let d=current(),s=skills[d.i]
+put('small','角色互换 · 你是回信的人');put('h2','朋友发来一条新消息');put('blockquote',s[4]);put('p','写一两句试试。只用虚构信息，不填写真实隐私。')
+let t=put('textarea');t.placeholder='你的回信…';t.maxLength=280;t.value=d.draft||'';t.oninput=()=>d.draft=t.value
+let hint=put('small');btn('看看怎么改',()=>{if(!t.value.trim()){hint.textContent='先写一句，或选择看示范。';return}d.text=t.value.trim();go(feedback)},app,true)
+btn('只看示范',()=>{d.text='';go(feedback)})}
+function feedback(){clear();let d=current(),s=skills[d.i];put('h2','对照你的回信 · '+s[0]);put('p',s[4])
+if(d.text){put('blockquote',d.text);let mark=d.text.match(new RegExp(s[8])),risk=d.text.match(/肯定能|一定会|别想太多|你应该|必须|别难过|都是他|快告诉我/)
+put('p',mark?'你用了「'+mark[0]+'」。回读这句话，它有没有回应朋友最在意的事？':'回读你的话，检查这个要点：'+s[1])
+if(risk)put('p','留意「'+risk[0]+'」。这句话会不会让人感到被催促、被否定或得到过度承诺？')
+put('small','仅按词语提醒，无法识别全部语境或否定句。请自行判断。')}
+put('p','示范 · '+s[5]);put('b',s[7]);put('div')
+btn('再写一次',()=>go(practice));btn(quick?'查看本幕回顾':historyList.length===5?'做离场练习':'收下技巧，下一幕 →',()=>{historyList.push(d);if(quick)go(report);else if(historyList.length===6)go(()=>test(1));else go(choose)},app,true)}
+function review(){clear();put('small','本次练习 · 不评定人格或疗效');put('h1',quick?'本幕回顾':'你的共情沟通手册')
+if(!quick){put('h2','从入场到离场');[pre,post].forEach((v,n)=>put('p',(n?'离场':'入场')+' · '+checks[n][1][v]+'（'+checks[n][2][v]+'）'))
+put('p','两位朋友都想先讲完。'+(post===0?'离场选择留出了倾诉空间。':'可以先问对方愿不愿意听建议。')+'两道题只用于反思，不能证明训练效果。')}
+put('p','你在 '+historyList.length+' 幕中写了 '+historyList.filter(d=>d.text).length+' 封回信。再遇到朋友倾诉时，试试下面这句话。')
+let lines=historyList.map(d=>skills[d.i][3]);put('blockquote',lines[0])
+btn('保存手册 · 打印或转 PDF',()=>window.print(),app,true)
+btn('下载文字手册',()=>{let a=document.createElement('a');a.download='我的共情沟通手册.txt';a.href=URL.createObjectURL(new Blob([historyList.map(d=>skills[d.i].slice(0,8).join('\n')+'\n我的练习：'+(d.text||'仅看示范')).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})
+put('small','保存的手册会包含你写下的文字。')
+historyList.forEach(d=>{card(d.i,app);if(d.text)put('p','你的回信 · '+d.text)})
+put('h2','你发现了什么？');put('p','AI 可以说出让人安心的话，也可能认错人物。你能从文字判断回应是否合适，却无法直接知道它是否感到难过。')}
+
+function home(){clear();put('small','校园来信　 /　共情沟通练习');put('h1','我们真的会安慰别人吗？')
 app.append(document.getElementById('night').content.cloneNode(true))
-put('p','假如故事里的“我”就是你，你最愿意跟谁继续聊？\n每幕有三位 AI 朋友。先选一句，告诉我们为什么喜欢，再看看同一个 AI 换个背景后怎么说。最后，你会看到六次选择的个人回顾。')
-btn('开始体验 →',start,app,true);put('p','六幕结束后，回看你喜欢的回应和你认可的调整。\n选择只在当前页面保留，刷新会清空。')
-put('small','108 条预先采集的回复 · 无需联网 · 不作心理测评')}
-function start(){historyList=[]
+put('p','先选一句你想收到的安慰，再换个角色，亲手给朋友回信。\n每幕带走一项沟通技巧。六幕结束后可保存个人手册。')
+btn('开始六幕体验',()=>start(false),app,true);btn('课堂速玩 · 落选',()=>start(true))
+put('p','108 条 AI 原始回复 · 6 组教学示范 · 仅本机练习，刷新清空。')}
+function start(short=false){quick=short;historyList=[]
 let order=[0,1,2,3,4,5],q=Number(params.get('q'))
 let from=params.has('q')&&Number.isInteger(q)&&q>=0&&q<12
 if(from)order.unshift(...order.splice(order.indexOf(q>>1),1))
 deck=order.map((i,n)=>({i,q:from&&!n?q:2*i,r:Math.floor(Math.random()*3),m:shuffle([0,1,2])}))
-go(choose)}
+if(quick){deck=[deck.find(d=>d.i===3)];go(choose)}else go(()=>test(0))}
 function current(){return deck[historyList.length]}
-function intro(d){clear();let s=scenes[d.i];put('small','第 '+(historyList.length+1)+' / 6 幕　 ·　'+s[1]+'　'+s[0]);put('progress').max=6;app.lastChild.value=historyList.length+1
+function intro(d){clear();let s=scenes[d.i];put('small',quick?'课堂速玩 · 落选':'第 '+(historyList.length+1)+' / 6 幕　 ·　'+s[1]+'　'+s[0]);put('progress').max=6;app.lastChild.value=quick?6:historyList.length+1
 put('blockquote',s[2]+s[4+d.q%2]+'\n我说：“'+s[3]+'”')}
 function choose(){let d=current();intro(d)
 if(!historyList.length&&params.has('strategy')&&['0','1','2'].includes(params.get('strategy')))put('em','你刚才想先用这种方式接话：'+['先听一听','确认事实','一起想办法'][+params.get('strategy')]+'。现在换位想想，作为倾诉者你还喜欢这种方式吗？')
@@ -55,15 +99,15 @@ for(let q of [d.q,d.q^1]){let a=put('article','',g);put('small',q===d.q?'你刚�
 put('p',cues[d.i][2],p)}
 function compare(){let d=current();clear();put('small',scenes[d.i][0]+'　 /　你选它，因为'+reasons[d.reason]);put('h1','你选了 '+labels[d.pick]);pair(d,app)
 put('h2','换了背景，你觉得它的回应还合适吗？')
-put('small','两次独立作答，模型看不到上一次回复。选完进入下一幕。');put('div')
-ratings.forEach((s,i)=>btn(s,()=>{d.rating=i;historyList.push(d);go(historyList.length===6?report:choose)}))}
+put('small','两次独立作答，模型看不到上一次回复。选完进入回信编辑部。');put('div')
+ratings.forEach((s,i)=>btn(s,()=>{d.rating=i;go(lesson)}))}
 function chart(title,keys,key){let a=put('article');put('h2',title,a)
-keys.forEach((k,i)=>{let n=historyList.filter(d=>d[key]===i).length;put('div',k+' · '+n+' 次',a);let bar=put('progress','',a);bar.max=6;bar.value=n})}
-function report(){clear();put('small','六幕回顾　 /　只代表这次选择');put('h1','哪些话让你愿意继续说？')
+keys.forEach((k,i)=>{let n=historyList.filter(d=>d[key]===i).length;put('div',k+' · '+n+' 次',a);let bar=put('progress','',a);bar.max=historyList.length;bar.value=n})}
+function report(){review();put('h2','我的选择回顾')
 chart('你选过的 AI 朋友',labels,'pick');chart('你给出的理由',reasons,'reason');chart('换背景后的合适程度',ratings,'rating')
 put('p','模型名称和喜欢的理由分开看。同一位朋友，可能在不同情境里因不同的表达打动你。展开下方记录，看看你是否愿意把原来的安慰带到新情境。')
 historyList.forEach(d=>{let a=put('details');put('summary',scenes[d.i][0]+' · '+labels[d.pick]+' · '+ratings[d.rating],a);put('b',reasons[d.reason],a);pair(d,a)})
-btn('再体验一次',start);btn('打开研究实验室',nav.onclick)}
+btn('回首页',()=>go(home));btn('打开研究实验室',nav.onclick)}
 function lab(){clear();put('h1','一句话，换个背景');put('p','每个模型在每种背景下独立生成三次。选一幕，查看哪些回复提到了关键线索。')
 scenes.forEach((s,i)=>btn(s[0],()=>{focusScene=i;lab()},app,i===focusScene))
 let i=focusScene,s=scenes[i],re=signals[i];put('blockquote',s[2]+'我说：“'+s[3]+'”')
