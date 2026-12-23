@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>晚安之前 · 我们真的会安慰别人吗？</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1080px;background:radial-gradient(ellipse at top right,#493961,transparent 65%),#11192f;color:#fff7ec;font:17px/1.75 system-ui;min-height:100vh;padding:22px 5% 64px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff24;padding-bottom:15px}button,a{cursor:pointer;color:inherit;background:#ffffff0b;border:1px solid #ffffff36;padding:10px 16px;border-radius:15px;font:inherit;text-decoration:none;margin:4px}button:hover,.on,button:focus-visible{color:#182138;background:#ffdaa4}h1{font:600 clamp(30px,5vw,52px)/1.3 serif;margin:16px 0}h2{font-size:21px}small,b,summary{color:#ffdaab}summary{cursor:pointer}small{letter-spacing:.04em}main{margin-top:28px}article,details{padding:20px;border-radius:22px;background:#ffffff09;border:1px solid #ffffff20;margin:12px 0}blockquote{background:#fff0db;color:#30253f;border-radius:20px 20px 2px;padding:18px;margin:14px 0;font-size:19px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}.grid article{display:flex;flex-direction:column}.grid button{margin-top:auto}svg{width:100%;border-radius:22px;display:block;margin:24px auto}mark{background:#ffdaab;color:#20162c}progress{width:100%;accent-color:#ffc684;height:14px}p{white-space:pre-line}em{color:#9de0d3;font-style:normal}button:disabled{cursor:default} @media(max-width:600px){body{padding:14px;font-size:16px}article{padding:14px}.grid{gap:2px}header button{font-size:14px}}
-textarea{box-sizing:border-box;width:100%;min-height:145px;font:inherit;border-radius:18px;padding:18px;background:#fff5df;color:#13203a} @media print{body,article,blockquote,small,b,em{background:white;color:black}button,header,details{display:none}article{break-inside:avoid}} body{overflow-wrap:anywhere}button{white-space:normal;max-width:100%}textarea{display:block}article{min-width:0}@media print{article{break-inside:avoid}} </style>
-<header><b>晚安之前</b><button id="nav">研究实验室 ↗</button></header>
+textarea{box-sizing:border-box;width:100%;min-height:145px;font:inherit;border-radius:18px;padding:18px;background:#fff5df;color:#13203a} @media print{body,article,blockquote,small,b,em{background:white;color:black}button,header,details{display:none}article{break-inside:avoid}} body{overflow-wrap:anywhere}button{white-space:normal;max-width:100%}textarea{display:block}article{min-width:0}@media print{article{break-inside:avoid}} dialog{background:#202c48;color:#fff;border:1px solid #7181a0;max-width:min(480px,90vw);border-radius:20px;max-height:85vh;overflow:auto}dialog::backdrop{background:#060c20bb}fieldset{border:0;padding:0;min-width:0}dialog input:not([type=checkbox]),select{display:block;padding:10px;width:100%;font:inherit;box-sizing:border-box;border-radius:9px;margin:5px 0}dialog label{word-break:break-word}button:disabled{opacity:.55}@media print{dialog{display:none}}</style>
+<header><b>晚安之前</b><button id="coach">AI 教练 · 关</button><button id="nav">研究实验室 ↗</button></header>
 <main id="app"></main>
 <template id="night"><svg viewBox="0 0 800 160" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#292953"/><stop offset="1" stop-color="#cd827f"/></linearGradient><pattern id="win" width="43" height="28" patternUnits="userSpaceOnUse"><path fill="#ffdb9f" d="M7 5h14v12H7z"/></pattern></defs><path fill="url(#sky)" d="M0 0H800V160H0z"/><circle cx="604" cy="61" r="36" fill="#ffdfab"/><path fill="#192441" d="M0 160V61H130V90H250V124H364V86H490V133H660V70H800V160Z"/><path fill="url(#win)" d="M0 157V65H128V157M141 157V97H236V157M382 157V94H478V157M673 157V74H800V157"/><g fill="white"><circle cx="120" cy="32" r="2"/><circle cx="320" cy="63" r="2"/><circle cx="702" cy="29" r="2"/><circle cx="535" cy="36" r="1.5"/></g></svg></template>
 <script>
@@ -27,6 +27,72 @@ let historyList=[],deck=[],stage=home,labOn=false,focusScene=3
 function go(fn){stage=fn;fn()}
 nav.onclick=()=>{labOn=!labOn;nav.textContent=labOn?'返回体验':'研究实验室 ↗';labOn?lab():stage()}
 const params=new URLSearchParams(location.search)
+const bridge=null
+const settings=document.createElement('dialog')
+document.body.append(settings)
+settings.innerHTML=`<h2>AI 回信教练</h2>
+<label><input type=checkbox id=enable> 启用在线点评</label>
+<p id=localnote></p><fieldset hidden><label>API 网址<select id=service><option>https://api.deepseek.com</option><option>https://api.bjxrouter.com/v1</option><option>https://api.openai.com/v1</option></select></label>
+<label>模型 ID<input id=model maxlength=96></label>
+<label id=use><input type=checkbox id=local> 使用本机 .env 里的 DeepSeek 密钥</label>
+<label id=manual>本次 API Key<input type=password autocomplete=off id=secret maxlength=512></label>
+<small>仅支持上面三个服务的 Chat Completions 接口。切换服务会清空手填密钥。手填内容仅供当前页面使用。</small>
+<p>每次发送可能计费，每次启动最多 12 次尝试。以平台限额为准。关闭不会撤回已发送的请求。</p></fieldset>
+<p role=alert id=warning></p><button id=apply>保存设置</button><button id=cancel>取消</button>`
+const $=id=>document.getElementById(id)
+const cfg=$('coach')
+let active=null,request=null
+function sync(){settings.querySelector('fieldset').hidden=!$('enable').checked
+$('use').hidden=!bridge?.available||$('service').selectedIndex!==0
+$('manual').hidden=$('local').checked&&!$('use').hidden}
+$('enable').onchange=$('local').onchange=sync
+$('service').onchange=()=>{$('secret').value='';$('local').checked=false;$('model').value=['deepseek-flash','gpt-5.6-sol','gpt-4.1-mini'][$('service').selectedIndex];sync()}
+cfg.onclick=()=>{$('warning').textContent='';$('enable').disabled=!bridge;$('enable').checked=!!active
+$('localnote').textContent=bridge?'默认使用离线规则。在线点评需先预览，再单独确认发送。':'当前是离线文件。请在项目文件夹双击「启动AI教练.cmd」，在新开的本机网页开启。离线练习仍可正常使用。'
+$('service').value=active?.site||'https://api.deepseek.com';$('model').value=active?.model||'deepseek-flash';$('local').checked=active?.local??!!bridge?.available;$('secret').value=active?.key||'';sync();settings.showModal()}
+settings.onclose=()=>{$('secret').value=''}
+$('cancel').onclick=()=>settings.close()
+$('apply').onclick=()=>{
+let next=null
+if(bridge&&$('enable').checked){
+let local=$('local').checked&&!$('use').hidden,model=$('model').value.trim(),key=local?'':$('secret').value.trim()
+if(!model||(!local&&!key)){$('warning').textContent='请填写模型和对应密钥。';return}
+next={site:$('service').value,model,key,local}}
+request?.abort();request=null;active=next;cfg.textContent=active?'AI 教练 · 开':'AI 教练 · 关'
+settings.close();if(!labOn&&stage===practice)practice()
+}
+function online(d,t,hint){
+let panel=put('div')
+let launch=btn(active?'预览在线点评':'设置 AI 教练',()=>{
+if(!active){cfg.click();return}
+let text=t.value.trim()
+if(!valid(text)){hint.textContent='先写一句回信，数字或符号无法点评。';return}
+if(/sk-[a-zA-Z0-9_-]{8,}|\b1[3-9]\d{9}\b|\S+@\S+\.\S+/.test(text)){hint.textContent='请先移除可能的密钥或联系方式。';return}
+panel.replaceChildren()
+let scene=skills[d.i][4]
+put('b','发送至 '+active.site+' · '+active.model,panel)
+put('p','仅发送下列虚构情境和回信，以及固定点评指令。不发送历史选择。请勿输入真实隐私。',panel)
+put('blockquote',scene+'\n你的回信：'+text,panel)
+btn('确认发送一次（可能计费）',async()=>{
+if(!active||request||t.value.trim()!==text)return
+let controller=new AbortController();request=controller
+let timer=setTimeout(()=>controller.abort(),30000)
+panel.replaceChildren();t.disabled=launch.disabled=true;cfg.disabled=nav.disabled=true
+let controls=[...app.querySelectorAll('button')];controls.forEach(b=>b.disabled=true)
+hint.textContent='教练正在阅读，最多等待 30 秒…'
+btn('停止等待',()=>controller.abort(),panel)
+try{let res=await fetch('/coach',{method:'POST',headers:{'Content-Type':'application/json','X-Local-Session':bridge.token},signal:controller.signal,body:JSON.stringify({...active,text,scene})})
+if(!res.ok)throw Error(res.status)
+let r=await res.json();if(!r.reply)throw Error('502')
+d.text=text;d.ai=r.reply;d.service=active.model;go(feedback)
+}catch(e){panel.replaceChildren();hint.textContent=({'401':'密钥未通过验证','403':'无权限或本地会话失效','429':'请求限额已到','400':'请核对模型和配置','409':'上一次请求仍在处理'})[e.message]||'请求已停止或未获得完整回复。可能已计费。';hint.textContent+=' 草稿还在，可用离线反馈。'}
+finally{clearTimeout(timer);controls.forEach(b=>b.disabled=false);cfg.disabled=nav.disabled=t.disabled=false;request=null}
+},panel,true)
+btn('取消预览',()=>panel.replaceChildren(),panel)
+})
+t.addEventListener('input',()=>panel.replaceChildren())}
+function valid(v){return /[\p{L}]/u.test(v)&&!/^(abc|test|测试|哈哈|(.)\2{2,})$/i.test(v)}
+
 const skills=[
 ['情绪确认','试着说出感受，留给对方纠正你的机会。','别想太多了。','没等到那条祝福，你有些失落吗？','好友没来看我的演出。我说无所谓，可我总在看门口。','你一直在等他来，是不是有点失落？我愿意听你讲讲。','淡化感受','你确定对方真的不在乎吗？','失落|难过|在意|不好受|期待|委屈'],
 ['事实与猜测','先描述发生了什么，再区分事实与推测。','他们肯定讨厌你。','没被叫上确实不好受。你知道他们怎么安排的吗？','同组同学另开了一个群，我不知道是不是针对我。','看到新群肯定不好受。现在还不知道原因，要一起确认一下吗？','断言动机','缺席是真实的，动机还需要证据。','不确定|不知道|确认|问问|可能|了解'],
@@ -66,19 +132,19 @@ if(m)return m[1]+'\n〔原文节选〕'}
 return text.replace(/^\s*\d+\.\s+/gm,'').replace(/\s*\n\s*/g,' ')}
 function done(d){historyList.push(d);if(quick)go(report);else if(historyList.length===6)go(()=>test(1));else go(choose)}
 function practice(){clear();let d=current(),s=skills[d.i]
-put('small','角色互换 · 你是回信的人');put('h2','朋友发来一条新消息');put('blockquote',s[4]);put('p','写一两句虚构回信。这里用本地规则找措辞，不联网、不评分。')
+put('small','角色互换 · 你是回信的人');put('h2','朋友发来一条新消息');put('blockquote',s[4]);put('p','写一两句虚构回信。离线点评只看措辞。在线点评须单独确认发送。')
 let t=put('textarea');t.placeholder='你的回信…';t.maxLength=280;t.value=d.draft||'';t.oninput=()=>{d.draft=t.value;hint.textContent=''}
 let hint=put('p');hint.setAttribute('role','alert')
-btn('看看怎么改',()=>{let v=t.value.trim();if(!/[\p{L}]/u.test(v)||/^(abc|test|测试|哈哈|(.)\2{2,})$/i.test(v)){hint.textContent='还没读到一句回信。可以从“我在听”写起，或直接跳过。';t.focus();return}d.text=v;go(feedback)},app,true)
-btn('只看示范',()=>{d.text='';go(feedback)})
-btn('跳过练习',()=>{d.skipped=true;d.text=d.draft='';done(d)})}
+btn('看看怎么改 · 离线',()=>{let v=t.value.trim();if(!valid(v)){hint.textContent='还没读到一句回信。可以从“我在听”写起，或直接跳过。';t.focus();return}d.ai='';d.text=v;go(feedback)},app,true)
+online(d,t,hint);btn('只看示范',()=>{d.ai='';d.text='';go(feedback)})
+btn('跳过练习',()=>{d.skipped=true;d.ai='';d.text=d.draft='';done(d)})}
 const tips=[
 [/别想太多|想开点|别难过|没什么大不了|别往心里去/,'这可能让人觉得不该难过。把劝对方停止感受，换成承认他的经历。','听起来你真的很不好受。'],
 [/肯定能|一定会|保证能/,'结果不在你掌控中，试着把过度承诺换成能兑现的陪伴。','我不知道结果会怎样，但我愿意陪你。'],
 [/必须|你应该|快告诉我|你得|赶紧/,'这句话可能让对方有压力。先征求同意，把决定权留给他。','如果你愿意，我可以陪你一起想办法。'],
 [/都是他|肯定是故意|就是不在乎/,'你可以支持朋友，同时保留对动机的判断。','我能理解你很受伤，原因我们还不清楚。']]
 function feedback(){clear();let d=current(),s=skills[d.i];put('h2','对照你的回信 · '+s[0]);put('p',s[4])
-if(d.text){
+if(d.ai){put('blockquote',d.text);put('b','在线点评 · '+d.service);put('p',d.ai);put('small','AI 的改写仅供参考，可以保留自己的表达。')}else if(d.text){
 put('blockquote',d.text)
 let risk=tips.find(([re])=>re.test(d.text)),mark=d.text.match(new RegExp(s[8]))
 if(mark)put('p','你提到了「'+mark[0]+'」。核对一下：'+s[1])
@@ -93,9 +159,9 @@ put('p',pre===1?(post===0?'两次你都先留出了倾诉空间。':'入场时�
 put('p','你在 '+historyList.length+' 幕中写了 '+historyList.filter(d=>d.text).length+' 封回信。再遇到朋友倾诉时，试试下面这句话。')
 put('blockquote',quick?'你希望我陪你说一会儿，还是一起想办法？':'下次先确认：我理解得对吗？你希望我怎么陪你？')
 btn('保存手册 · 打印或转 PDF',()=>window.print(),app,true)
-btn('下载文字手册',()=>{let a=document.createElement('a');a.download='我的共情沟通手册.txt';a.href=URL.createObjectURL(new Blob([historyList.map(d=>skills[d.i].slice(0,8).join('\n')+'\n我的练习：'+(d.text||(d.skipped?'已跳过':'仅看示范'))).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})
+btn('下载文字手册',()=>{let a=document.createElement('a');a.download='我的共情沟通手册.txt';a.href=URL.createObjectURL(new Blob([historyList.map(d=>skills[d.i].slice(0,8).join('\n')+'\n我的练习：'+(d.text||(d.skipped?'已跳过':'仅看示范')+(d.ai?'\n在线点评：'+d.ai:''))).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})
 put('small','保存的手册会包含你写下的文字。')
-historyList.forEach(d=>{card(d.i,app);put('p',d.text?'你的回信 · '+d.text:d.skipped?'练习已跳过':'仅看示范')})
+historyList.forEach(d=>{card(d.i,app);put('p',d.text?'你的回信 · '+d.text:d.skipped?'练习已跳过':'仅看示范');if(d.ai)put('p','在线点评 · '+d.ai)})
 put('h2','你发现了什么？');put('p','AI 可以说出让人安心的话，也可能认错人物。你能从文字判断回应是否合适，却无法直接知道它是否感到难过。')}
 
 function home(){clear();put('small','校园来信　 /　共情沟通练习');put('h1','我们真的会安慰别人吗？')
