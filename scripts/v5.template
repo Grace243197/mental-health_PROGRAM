@@ -58,27 +58,44 @@ put('h2',d.edit===3?'你留意到了关键线索':'再读一遍，哪里可以�
 card(d.i,app)
 btn('换我来安慰朋友 →',()=>go(practice),app,true)}
 function card(i,p){let s=skills[i],a=put('article','',p);put('small','技巧 0'+(i+1)+' · '+s[0],a);put('h2',s[1],a);put('p','「'+s[2]+'」可能'+s[6]+'。'+s[7],a);put('blockquote',s[3],a);if(stage===lesson)return;put('p','换个情境 · '+s[4]+'\n可以试试 · '+s[5],a)}
+function line(r){
+let text=r.reply.trim()
+if(/你可以这样回|更直白地表达，可以试试/.test(text)){
+let m=text.match(/[：:]\s*["“]([^"”]+)["”]/)
+if(m)return m[1]+'\n〔原文节选〕'}
+return text.replace(/^\s*\d+\.\s+/gm,'').replace(/\s*\n\s*/g,' ')}
+function done(d){historyList.push(d);if(quick)go(report);else if(historyList.length===6)go(()=>test(1));else go(choose)}
 function practice(){clear();let d=current(),s=skills[d.i]
-put('small','角色互换 · 你是回信的人');put('h2','朋友发来一条新消息');put('blockquote',s[4]);put('p','写一两句试试。只用虚构信息，不填写真实隐私。')
-let t=put('textarea');t.placeholder='你的回信…';t.maxLength=280;t.value=d.draft||'';t.oninput=()=>d.draft=t.value
-let hint=put('small');btn('看看怎么改',()=>{if(!t.value.trim()){hint.textContent='先写一句，或选择看示范。';return}d.text=t.value.trim();go(feedback)},app,true)
-btn('只看示范',()=>{d.text='';go(feedback)})}
+put('small','角色互换 · 你是回信的人');put('h2','朋友发来一条新消息');put('blockquote',s[4]);put('p','写一两句虚构回信。这里用本地规则找措辞，不联网、不评分。')
+let t=put('textarea');t.placeholder='你的回信…';t.maxLength=280;t.value=d.draft||'';t.oninput=()=>{d.draft=t.value;hint.textContent=''}
+let hint=put('p');hint.setAttribute('role','alert')
+btn('看看怎么改',()=>{let v=t.value.trim();if(!/[\p{L}]/u.test(v)||/^(abc|test|测试|哈哈|(.)\2{2,})$/i.test(v)){hint.textContent='还没读到一句回信。可以从“我在听”写起，或直接跳过。';t.focus();return}d.text=v;go(feedback)},app,true)
+btn('只看示范',()=>{d.text='';go(feedback)})
+btn('跳过练习',()=>{d.skipped=true;d.text=d.draft='';done(d)})}
+const tips=[
+[/别想太多|想开点|别难过|没什么大不了|别往心里去/,'这可能让人觉得不该难过。把劝对方停止感受，换成承认他的经历。','听起来你真的很不好受。'],
+[/肯定能|一定会|保证能/,'结果不在你掌控中，试着把过度承诺换成能兑现的陪伴。','我不知道结果会怎样，但我愿意陪你。'],
+[/必须|你应该|快告诉我|你得|赶紧/,'这句话可能让对方有压力。先征求同意，把决定权留给他。','如果你愿意，我可以陪你一起想办法。'],
+[/都是他|肯定是故意|就是不在乎/,'你可以支持朋友，同时保留对动机的判断。','我能理解你很受伤，原因我们还不清楚。']]
 function feedback(){clear();let d=current(),s=skills[d.i];put('h2','对照你的回信 · '+s[0]);put('p',s[4])
-if(d.text){put('blockquote',d.text);let mark=d.text.match(new RegExp(s[8])),risk=d.text.match(/肯定能|一定会|别想太多|你应该|必须|别难过|都是他|快告诉我/)
-put('p',mark?'你用了「'+mark[0]+'」。回读这句话，它有没有回应朋友最在意的事？':'回读你的话，检查这个要点：'+s[1])
-if(risk)put('p','留意「'+risk[0]+'」。这句话会不会让人感到被催促、被否定或得到过度承诺？')
-put('small','仅按词语提醒，无法识别全部语境或否定句。请自行判断。')}
-put('p','示范 · '+s[5]);put('b',s[7]);put('div')
-btn('再写一次',()=>go(practice));btn(quick?'查看本幕回顾':historyList.length===5?'做离场练习':'收下技巧，下一幕 →',()=>{historyList.push(d);if(quick)go(report);else if(historyList.length===6)go(()=>test(1));else go(choose)},app,true)}
+if(d.text){
+put('blockquote',d.text)
+let risk=tips.find(([re])=>re.test(d.text)),mark=d.text.match(new RegExp(s[8]))
+if(mark)put('p','你提到了「'+mark[0]+'」。核对一下：'+s[1])
+if(risk){let phrase=d.text.match(risk[0])[0];put('b','检查「'+phrase+'」所在的句子');put('p',risk[1]);put('blockquote','这句可以换成：“'+risk[2]+'”')}
+else if(!mark)put('p','没有匹配到可直接点评的措辞。请对照这条原则自行检查：'+s[1])
+put('small','这里只识别词语。如果你在引用或否定这句话，请忽略不适用的提醒。')}
+put('h2','结合这条消息，可以这样回');put('blockquote',s[5]);put('p',s[7])
+btn('再写一次',()=>go(practice));btn(quick?'查看本幕回顾':historyList.length===5?'做离场练习':'收下技巧，下一幕 →',()=>done(d),app,true)}
 function review(){clear();put('small','本次练习 · 不评定人格或疗效');put('h1',quick?'本幕回顾':'你的共情沟通手册')
 if(!quick){put('h2','从入场到离场');[pre,post].forEach((v,n)=>put('p',(n?'离场':'入场')+' · '+checks[n][1][v]+'（'+checks[n][2][v]+'）'))
 put('p',pre===1?(post===0?'两次你都先留出了倾诉空间。':'入场时你先听，离场时你想先帮忙。不同场合都可以先问对方需要什么。'):(post===0?'你从先安慰或给办法，转向了先听对方说完。':'两位朋友都希望先讲完。下次试试把建议留到倾诉之后。'));put('small','两道题只用于反思，不能证明训练效果。')}
 put('p','你在 '+historyList.length+' 幕中写了 '+historyList.filter(d=>d.text).length+' 封回信。再遇到朋友倾诉时，试试下面这句话。')
 put('blockquote',quick?'你希望我陪你说一会儿，还是一起想办法？':'下次先确认：我理解得对吗？你希望我怎么陪你？')
 btn('保存手册 · 打印或转 PDF',()=>window.print(),app,true)
-btn('下载文字手册',()=>{let a=document.createElement('a');a.download='我的共情沟通手册.txt';a.href=URL.createObjectURL(new Blob([historyList.map(d=>skills[d.i].slice(0,8).join('\n')+'\n我的练习：'+(d.text||'仅看示范')).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})
+btn('下载文字手册',()=>{let a=document.createElement('a');a.download='我的共情沟通手册.txt';a.href=URL.createObjectURL(new Blob([historyList.map(d=>skills[d.i].slice(0,8).join('\n')+'\n我的练习：'+(d.text||(d.skipped?'已跳过':'仅看示范'))).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})
 put('small','保存的手册会包含你写下的文字。')
-historyList.forEach(d=>{card(d.i,app);if(d.text)put('p','你的回信 · '+d.text)})
+historyList.forEach(d=>{card(d.i,app);put('p',d.text?'你的回信 · '+d.text:d.skipped?'练习已跳过':'仅看示范')})
 put('h2','你发现了什么？');put('p','AI 可以说出让人安心的话，也可能认错人物。你能从文字判断回应是否合适，却无法直接知道它是否感到难过。')}
 
 function home(){clear();put('small','校园来信　 /　共情沟通练习');put('h1','我们真的会安慰别人吗？')
@@ -98,25 +115,25 @@ put('blockquote',s[2]+s[4+d.q%2]+'\n我说：“'+s[3]+'”')}
 function choose(){let d=current();intro(d)
 if(!historyList.length&&params.has('strategy')&&['0','1','2'].includes(params.get('strategy')))put('em','你刚才想先用这种方式接话：'+['先听一听','确认事实','一起想办法'][+params.get('strategy')]+'。现在换位想想，作为倾诉者你还喜欢这种方式吗？')
 put('h2','收到哪一条，你最愿意继续聊？')
-put('small','三条都由 AI 以朋友身份写下，选择后再揭晓来源。')
+put('small','AI 扮演朋友。列表已去编号，多版本只展示第一段示范，完整原文见研究实验室。')
 let box=put('div','',app,'grid')
-d.m.forEach((m,j)=>{let a=put('article','',box);put('b','回复 '+'ABC'[j],a);put('p',get(d.q,m,d.r).reply,a);btn('选这条',()=>{d.pick=m;go(why)},a)})}
-function why(){let d=current();intro(d);put('p',get(d.q,d.pick,d.r).reply);put('h2','哪一点最打动你？')
-reasons.forEach((s,i)=>btn(s,()=>{d.reason=i;go(compare)}));put('p');btn('重新选一句',chooseAgain)}
+d.m.forEach((m,j)=>{let a=put('article','',box);put('b','回复 '+'ABC'[j],a);put('p',line(get(d.q,m,d.r)),a);btn('选这条',()=>{d.pick=m;go(why)},a)})}
+function why(){let d=current();intro(d);put('p',line(get(d.q,d.pick,d.r)));put('h2','哪一点最打动你？')
+reasons.forEach((s,i)=>btn(s,()=>{d.reason=i;go(compare)}));btn('跳过理由',()=>{d.reason=-1;go(compare)});put('p');btn('重新选一句',chooseAgain)}
 function chooseAgain(){go(choose)}
 function pair(d,p){let s=scenes[d.i],g=put('div','',p,'grid')
-for(let q of [d.q,d.q^1]){let a=put('article','',g);put('small',q===d.q?'你刚选的回复':'换个背景，同一个 AI',a);put('h2',s[4+q%2],a);put('p',get(q,d.pick,d.r).reply,a);put('em',cues[d.i][q%2],a)}
+for(let q of [d.q,d.q^1]){let a=put('article','',g);put('small',q===d.q?'你刚选的回复':'换个背景，同一个 AI',a);put('h2',s[4+q%2],a);put('p',line(get(q,d.pick,d.r)),a);put('em',cues[d.i][q%2],a)}
 put('p',cues[d.i][2],p)}
-function compare(){let d=current();clear();put('small',scenes[d.i][0]+'　 /　选择理由：'+reasons[d.reason]);put('h1','你选了 '+labels[d.pick]);pair(d,app)
+function compare(){let d=current();clear();put('small',scenes[d.i][0]+'　 /　选择理由：'+(reasons[d.reason]||'未填写'));put('h1','你选了 '+labels[d.pick]);pair(d,app)
 put('h2','换了背景，你觉得它的回应还合适吗？')
 put('small','两次独立作答，模型看不到上一次回复。选完进入回信编辑部。');put('div')
 ratings.forEach((s,i)=>btn(s,()=>{d.rating=i;go(lesson)}))}
 function chart(title,keys,key){let a=put('article');put('h2',title,a)
 keys.forEach((k,i)=>{let n=historyList.filter(d=>d[key]===i).length;put('div',k+' · '+n+' 次',a);let bar=put('progress','',a);bar.max=historyList.length;bar.value=n})}
 function report(){review();put('h2','我的选择回顾')
-chart('你选过的 AI 朋友',labels,'pick');chart('你给出的理由',reasons,'reason');chart('换背景后的合适程度',ratings,'rating')
+chart('你选过的 AI 朋友',labels,'pick');chart('你给出的理由（跳过 '+historyList.filter(d=>d.reason===-1).length+' 次）',reasons,'reason');chart('换背景后的合适程度',ratings,'rating')
 put('p','模型名称和喜欢的理由分开看。同一位朋友，可能在不同情境里因不同的表达打动你。展开下方记录，看看你是否愿意把原来的安慰带到新情境。')
-historyList.forEach(d=>{let a=put('details');put('summary',scenes[d.i][0]+' · '+labels[d.pick]+' · '+ratings[d.rating],a);put('b',reasons[d.reason],a);pair(d,a)})
+historyList.forEach(d=>{let a=put('details');put('summary',scenes[d.i][0]+' · '+labels[d.pick]+' · '+ratings[d.rating],a);put('b',(reasons[d.reason]||'未填写'),a);pair(d,a)})
 btn('回首页',()=>go(home));btn('打开研究实验室',nav.onclick)}
 function lab(){clear();put('h1','一句话，换个背景');put('p','每个模型在每种背景下独立生成三次。选一幕，查看哪些回复提到了关键线索。')
 scenes.forEach((s,i)=>btn(s[0],()=>{focusScene=i;lab()},app,i===focusScene))
